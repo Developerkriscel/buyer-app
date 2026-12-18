@@ -27,6 +27,8 @@ Open the app at http://localhost:8100 (hash routes, for example `#/login`).
 
 ## Demo credentials
 
+For testing only: a live server (`NODE_ENV=production`) starts without these accounts and demo records (see [Live server](#live-server-production)).
+
 | Role | Email | Password |
 | --- | --- | --- |
 | Super Admin | superadmin@buyerconnect.local | SuperAdmin@123 |
@@ -91,6 +93,8 @@ Each active buyer gets 11 demo containers once (`DEMO-ORD-…-C2` to `C12`), one
 
 ## Admin Panel: app content
 
+Buyers, guests and staff use the same app. Staff tap **Admin Login** on the Welcome or Login screen (below Continue as Guest) and sign in with their email and password. The app then remembers Admin Login on that device (`bc_login_as` in local storage): it opens on Admin Login, and Sign out returns there. **Buyer? Log in with your Buyer ID**, Continue as Guest, or a buyer signing in switches it back.
+
 Sign in with a staff account (for example `admin@buyerconnect.local` / `Admin@123`) to open `#/admin/dashboard`. The dashboard shows a card for each content section. Each card has its counts and a link to the section's own page: Categories (`#/admin/catalog`), Brands, About Us, Promotions, Featured Products and Exclusive Offers.
 
 - Each page lists its items in the order buyers see them. A row can be switched on or off, moved up or down, edited or deleted. A delete is confirmed first.
@@ -123,6 +127,51 @@ In the Android app, a signed-in user can turn this on in Profile > Fingerprint (
 
 To try it on an emulator, add a screen lock and a fingerprint in the emulator's settings, then touch the sensor with `adb emu finger touch 1`.
 
+## Live server (production)
+
+Set `NODE_ENV=production` in `.env` on the live server (see `.env.example`). Then:
+
+- **No demo data.** A new database gets the settings, the catalog's departments, the brands and About us, and one account: the first Super Admin, from `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD`. The API won't start a new database without them. It creates no demo buyers, staff accounts, orders, invoices, containers, promotions or offers, and doesn't add demo records to real buyers. The Super Admin adds staff, buyers and products in the Admin Panel. `SAMPLE_PRODUCTS=true` also adds the sample catalog products, which have made-up prices. After the first start, remove `SUPER_ADMIN_PASSWORD` from `.env`.
+- **Codes by email only.** Codes are never shown on screen (see [Email and secrets](#email-and-secrets)).
+- **Browser access.** Only the app (`https://localhost`), `PUBLIC_URL` and `CORS_ORIGINS` may call the API from a browser.
+
+In every mode:
+
+- **Limits on wrong tries** (kept in memory for 15 minutes; a restart clears them):
+  - sign-in: 5 wrong passwords or PINs for one account from one address, 30 from one address, 20 for one account;
+  - Forgot password: 10 requests from one address;
+  - the "Don't know your code?" form: 5 from one address.
+  
+  Behind nginx the address comes from `X-Forwarded-For`, which the API trusts only from the same machine.
+- **Private uploads.** Enquiry and complaint attachments and profile photos open only through links the API signs, which last about a week. Product, category, brand and content pictures stay public.
+- **Allowed attachments:** photos, PDF, Word, Excel, plain text and CSV. Files other than pictures and PDFs are downloaded, not opened in the browser.
+
+### Privacy Policy, Terms and account deletion
+
+The text is in `server/legal.js`. Krishna Overseas should review it before launch; change `UPDATED` there when it changes. The contact details come from the support email and phone in the Admin Panel settings.
+
+- The app shows it under Profile > Legal and policies, on the guest Profile, and on Welcome (`#/privacy`, `#/terms`, open to everyone).
+- The API also serves public web pages for Google Play and for people without the app: `/privacy`, `/terms` and `/delete-account`.
+
+**Deleting an account.** Buyers delete their own account in the app (Profile > Delete account) or on the `/delete-account` web page, with their password.
+- **Deleted:** the app account, sign-ins, PIN and fingerprint sign-in, profile photo, preferences, notifications, recently viewed products and pending codes.
+- **Kept:** the buyer record and trade records (orders, invoices, payments, enquiries, complaints, containers), which are business records. The Buyer Code can be registered again, and the activity log records the deletion.
+- **Staff accounts** are removed by a Super Admin.
+
+### nginx
+
+nginx forwards these addresses to the API:
+
+```nginx
+location /api/          { proxy_pass http://127.0.0.1:3100; include proxy_params; client_max_body_size 50m; }
+location /uploads/      { proxy_pass http://127.0.0.1:3100; include proxy_params; }
+location = /privacy        { proxy_pass http://127.0.0.1:3100; include proxy_params; }
+location = /terms          { proxy_pass http://127.0.0.1:3100; include proxy_params; }
+location = /delete-account { proxy_pass http://127.0.0.1:3100; include proxy_params; }
+```
+
+`proxy_params` sends `X-Forwarded-For`. Everything else serves the web build (`npm run build:prod`, `dist/buyer-tracker-mobile/browser`).
+
 ## Android
 
 ### Offline APK (no server, no Wi-Fi)
@@ -146,15 +195,14 @@ To try the offline build in a browser without the API server, run `npm run start
 
 ### Online APK (shared server)
 
-To have phones share one server instead, set `NATIVE_API_BASE_URL` in `src/app/core/api-base.interceptor.ts` to an address the phone can reach (currently this PC's Wi-Fi address, `http://192.168.100.189:3000`). Then:
+The online build uses the live server at `NATIVE_API_BASE_URL` in `src/app/core/api-base.interceptor.ts` (`https://buyerconnect.automationbysj.site`). Build it with:
 
 ```bash
 npm run apk:online
-npm run start:api
 ```
 
-Install `dist/apk/BuyerConnect-online.apk`. The phone must be able to reach the server, for example on the same Wi-Fi.
+Install `dist/apk/BuyerConnect-online.apk`. It works once the live server answers at that address over `https`. The app allows no plain `http` traffic, so a test server on the office Wi-Fi (`http://...:3000`) won't work with it: use the offline APK for testing instead.
 
 To open the project in Android Studio, run `npm run cap:sync` (offline) or `npm run cap:sync:online`, then `npm run cap:open`.
 
-The APK builds allow plain `http` traffic (`usesCleartextTraffic` in `AndroidManifest.xml` and `allowMixedContent` in `capacitor.config.ts`) for the online build. Serve the API over `https` and remove both before a production release.
+The version is `1.0.0`. Keep it the same in `package.json`, `src/app/core/app-info.ts` and `versionName` in `android/app/build.gradle`. Raise `versionCode` there for every release uploaded to Google Play.

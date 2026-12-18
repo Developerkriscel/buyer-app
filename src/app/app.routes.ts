@@ -71,6 +71,11 @@ export const routes: Routes = [
   { path: 'offers', canActivate: [buyerGuard], loadComponent: () => import('./pages/promos/promos.page').then((m) => m.PromosPage) },
   { path: 'offers/:id', canActivate: [buyerGuard], loadComponent: () => import('./pages/promos/promos.page').then((m) => m.PromosPage) },
   { path: 'account', canActivate: [buyerGuard], loadComponent: () => import('./pages/profile/account.page').then((m) => m.AccountPage) },
+  {
+    path: 'account/delete',
+    canActivate: [buyerGuard],
+    loadComponent: () => import('./pages/profile/delete-account.page').then((m) => m.DeleteAccountPage)
+  },
   { path: 'security', canActivate: [authGuard], loadComponent: () => import('./pages/profile/security.page').then((m) => m.SecurityPage) },
   { path: 'security/pin', canActivate: [authGuard], loadComponent: () => import('./pages/profile/pin.page').then((m) => m.PinPage) },
   {
@@ -82,8 +87,9 @@ export const routes: Routes = [
   { path: 'sessions', canActivate: [authGuard], loadComponent: () => import('./pages/profile/sessions.page').then((m) => m.SessionsPage) },
   // Support & Help: contact details, shortcuts and answers. The bottom bar's Support button opens it.
   { path: 'help', canActivate: [buyerGuard], loadComponent: () => import('./pages/support/support.page').then((m) => m.SupportPage) },
-  { path: 'privacy', canActivate: [authGuard], loadComponent: () => import('./pages/legal/legal.page').then((m) => m.LegalPage) },
-  { path: 'terms', canActivate: [authGuard], loadComponent: () => import('./pages/legal/legal.page').then((m) => m.LegalPage) },
+  // Open to everyone (guests and visitors too): Google Play needs the Privacy Policy reachable in the app.
+  { path: 'privacy', loadComponent: () => import('./pages/legal/legal.page').then((m) => m.LegalPage) },
+  { path: 'terms', loadComponent: () => import('./pages/legal/legal.page').then((m) => m.LegalPage) },
   {
     path: 'admin',
     canActivate: [staffGuard],

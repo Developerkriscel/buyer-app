@@ -73,12 +73,20 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
             </form>
 
             <div class="divider"><span>Already registered?</span></div>
-            <a class="secondary-button" routerLink="/login">Login</a>
+            <a class="secondary-button" routerLink="/login" (click)="auth.setLoginAs('buyer')">Login</a>
             <button type="button" class="guest-button" (click)="continueAsGuest()">
               <span class="guest-icon" aria-hidden="true"><ion-icon name="person-outline" /></span>
               <span class="guest-copy"><strong>Continue as Guest</strong><span>Browse the catalog without an account</span></span>
               <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
             </button>
+            <button type="button" class="guest-button admin-entry" (click)="adminLogin()">
+              <span class="guest-icon" aria-hidden="true"><ion-icon name="shield-checkmark-outline" /></span>
+              <span class="guest-copy"><strong>Admin Login</strong><span>For Krishna Overseas staff</span></span>
+              <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
+            </button>
+            <p class="legal-links">
+              <a routerLink="/privacy">Privacy Policy</a><span aria-hidden="true">·</span><a routerLink="/terms">Terms of Use</a>
+            </p>
           </div>
           <app-powered-by class="sheet-footer" />
         </main>
@@ -95,11 +103,25 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
       letter-spacing: normal;
       text-transform: none;
     }
+
+    .legal-links {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0 0;
+      font-size: 13px;
+      color: var(--bc-muted);
+    }
+
+    .legal-links a {
+      color: inherit;
+      text-decoration: underline;
+    }
   `
 })
 export class WelcomePage {
   private api = inject(ApiService);
-  private auth = inject(AuthService);
+  protected auth = inject(AuthService);
   private router = inject(Router);
   private toast = inject(ToastController);
   private nav = inject(NavController);
@@ -137,6 +159,12 @@ export class WelcomePage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Admin Login: the login screen, for staff with their email and password. */
+  adminLogin() {
+    this.auth.setLoginAs('admin');
+    void this.nav.navigateForward('/login');
   }
 
   /** Browse the catalog and company pages without an account. */

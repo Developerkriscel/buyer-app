@@ -14,7 +14,9 @@ const BUYER_FEATURES = [
 const LINKS = [
   { path: '/guest/about', icon: 'information-circle-outline', label: 'About Us' },
   { path: '/guest/featured', icon: 'sparkles-outline', label: 'Featured Products' },
-  { path: '/guest/support', icon: 'headset-outline', label: 'Support & Help' }
+  { path: '/guest/support', icon: 'headset-outline', label: 'Support & Help' },
+  { path: '/privacy', icon: 'shield-checkmark-outline', label: 'Privacy Policy' },
+  { path: '/terms', icon: 'document-text-outline', label: 'Terms of Use' }
 ];
 
 /** Profile for guests: there is no account, so this offers sign-in, registration and leaving guest browsing. */

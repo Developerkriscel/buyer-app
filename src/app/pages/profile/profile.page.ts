@@ -472,6 +472,13 @@ const ROLE_LABELS: Record<string, string> = {
             <span class="pf-text"><span class="pf-title">Active sessions</span><span class="pf-sub">Devices signed in to your account</span></span>
             <ion-icon class="pf-chevron" name="chevron-forward-outline" />
           </a>
+          @if (user()?.role === 'buyer') {
+            <a class="pf-row" routerLink="/account/delete">
+              <ion-icon class="pf-icon" name="trash-outline" />
+              <span class="pf-text"><span class="pf-title">Delete account</span><span class="pf-sub">Remove your app account</span></span>
+              <ion-icon class="pf-chevron" name="chevron-forward-outline" />
+            </a>
+          }
         </section>
 
         <section class="pf-card">
@@ -488,11 +495,11 @@ const ROLE_LABELS: Record<string, string> = {
           @if (legalOpen()) {
             <div class="sub-links">
               <a class="pf-row" routerLink="/privacy">
-                <span class="pf-text"><span class="pf-title">Privacy policy</span></span>
+                <span class="pf-text"><span class="pf-title">Privacy Policy</span></span>
                 <ion-icon class="pf-chevron" name="chevron-forward-outline" />
               </a>
               <a class="pf-row" routerLink="/terms">
-                <span class="pf-text"><span class="pf-title">Terms and conditions</span></span>
+                <span class="pf-text"><span class="pf-title">Terms of Use</span></span>
                 <ion-icon class="pf-chevron" name="chevron-forward-outline" />
               </a>
             </div>

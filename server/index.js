@@ -10,7 +10,7 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const bcrypt = require('bcryptjs');
-const { getDb, getSetting, setSetting, nextSeq, uploadDir, assignProductBrands } = require('./db');
+const { getDb, getSetting, setSetting, nextSeq, uploadDir, assignProductBrands, passwordProblem, isProduction } = require('./db');
 const {
   TOKEN_HOURS,
   signUser,
@@ -26,27 +26,166 @@ const { mailConfigured, sendMail } = require('./mail');
 const { streamInvoicePdf, streamReceiptPdf } = require('./pdf');
 const containerTracking = require('./containers');
 const { registerContentRoutes, VISIBLE_CATEGORIES, VISIBLE_PRODUCT, PRODUCT_BRAND_NAME, runStatus } = require('./content');
+const { legalDocument, legalPage, deletionPage } = require('./legal');
 
 const db = getDb();
 const app = express();
 const PORT = process.env.PORT || 3000;
+const PRODUCTION = isProduction();
 
-app.use(cors());
+// A live server runs behind nginx on the same machine: the visitor's address then comes from X-Forwarded-For
+// (req.ip), so the limits on wrong tries count each visitor and not nginx.
+app.set('trust proxy', 'loopback');
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+app.use(cors(corsOptions()));
 app.use(express.json({ limit: '8mb' }));
-app.use('/uploads', express.static(uploadDir));
+
+/**
+ * Which web pages may call the API from a browser. While testing, any. On a live server: the Android app
+ * (https://localhost), an iPhone app (capacitor://localhost), the server's own address (PUBLIC_URL, where the web
+ * Admin Panel is) and any in CORS_ORIGINS (comma-separated). This only limits browsers: sign-in and the limits on
+ * wrong tries protect the API from everything else.
+ */
+function corsOptions() {
+  if (!PRODUCTION) return undefined;
+  const allowed = new Set(['https://localhost', 'capacitor://localhost']);
+  for (const origin of [process.env.PUBLIC_URL, ...String(process.env.CORS_ORIGINS || '').split(',')]) {
+    try {
+      if (origin && origin.trim()) allowed.add(new URL(origin.trim()).origin);
+    } catch {
+      console.warn(`Ignoring ${origin}: not a web address (PUBLIC_URL, CORS_ORIGINS)`);
+    }
+  }
+  return { origin: (origin, done) => done(null, !origin || allowed.has(origin)) };
+}
+
+// ---- Uploaded files (/uploads/...) ----
+// Product, category, brand and content pictures are public. Files that belong to a person (enquiry and complaint
+// attachments, profile photos) are private: the API hands out links signed with the server's secret, which work
+// for about a week (privateUploadUrl), and anything else gets 403.
+const PRIVATE_UPLOADS = new Set(['attachments', 'avatars']);
+const SIGNED_LINK_DAYS = 7;
+// Shown in the page itself (pictures and PDFs); anything else is downloaded, so it cannot run as a web page here.
+const SHOWN_UPLOADS = /\.(jpe?g|png|webp|gif|pdf)$/i;
+
+function uploadSignature(file, expires) {
+  return crypto.createHmac('sha256', serverSecret()).update(`upload:${file}:${expires}`).digest('hex').slice(0, 40);
+}
+
+/** A signed link to a private upload. It stays the same all day, so the app can cache the picture. */
+function privateUploadUrl(folder, name) {
+  const day = 24 * 60 * 60;
+  const expires = (Math.floor(Date.now() / 1000 / day) + 1 + SIGNED_LINK_DAYS) * day;
+  const file = `${folder}/${name}`;
+  return `/uploads/${folder}/${encodeURIComponent(name)}?expires=${expires}&sig=${uploadSignature(file, expires)}`;
+}
+
+function uploadAccess(req, res, next) {
+  const parts = req.path.split('/').filter(Boolean);
+  if (PRIVATE_UPLOADS.has(parts[0])) {
+    let name = '';
+    try {
+      name = parts.length === 2 ? decodeURIComponent(parts[1]) : '';
+    } catch {
+      name = '';
+    }
+    const expires = Number(req.query.expires);
+    const given = Buffer.from(String(req.query.sig || ''));
+    const wanted = Buffer.from(name ? uploadSignature(`${parts[0]}/${name}`, expires) : '');
+    const valid = name && Number.isInteger(expires) && expires * 1000 > Date.now() && given.length === wanted.length && crypto.timingSafeEqual(given, wanted);
+    if (!valid) return res.status(403).json({ error: 'This link has expired. Open the file again from the app.' });
+  }
+  if (!SHOWN_UPLOADS.test(req.path)) res.setHeader('Content-Disposition', 'attachment');
+  if (!/\.pdf$/i.test(req.path)) res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+  next();
+}
+
+app.use('/uploads', uploadAccess, express.static(uploadDir));
+
+// ---- Limits on wrong tries ----
+// Wrong passwords, PINs and other failed tries, counted per key for 15 minutes from the first. Once a key reaches
+// its limit the request is refused until those minutes are over. Kept in memory: restarting the API clears them.
+const WRONG_TRY_MINUTES = 15;
+const wrongTries = new Map();
+
+/** The visitor's address (behind nginx, from X-Forwarded-For: see trust proxy above). */
+function clientIp(req) {
+  return String(req.ip || req.socket?.remoteAddress || 'unknown').replace(/^::ffff:/, '');
+}
+
+/** Minutes until every [key, limit] is under its limit again, or 0 when none has reached it. */
+function wrongTryWait(limits) {
+  const now = Date.now();
+  let wait = 0;
+  for (const [key, max] of limits) {
+    const entry = wrongTries.get(key);
+    if (!entry) continue;
+    if (now >= entry.resetAt) wrongTries.delete(key);
+    else if (entry.count >= max) wait = Math.max(wait, Math.ceil((entry.resetAt - now) / 60000));
+  }
+  return wait;
+}
+
+function countWrongTry(limits) {
+  const now = Date.now();
+  if (wrongTries.size > 20000) {
+    for (const [key, entry] of wrongTries) if (now >= entry.resetAt) wrongTries.delete(key);
+  }
+  for (const [key] of limits) {
+    const entry = wrongTries.get(key);
+    if (!entry || now >= entry.resetAt) wrongTries.set(key, { count: 1, resetAt: now + WRONG_TRY_MINUTES * 60000 });
+    else entry.count++;
+  }
+}
+
+/**
+ * Sign-in limits: 5 wrong tries for one account from one address, 30 from one address (any accounts) and 20 for one
+ * account (from anywhere). The last stops a spread-out attack on one account without letting a stranger lock its owner out for long.
+ */
+function signInLimits(req, user, identifier) {
+  const ip = clientIp(req);
+  const account = user ? `user:${user.id}` : `name:${identifier.toLowerCase().replace(/[^a-z0-9@.]/g, '')}`;
+  return [
+    [`sign-in:${ip}:${account}`, 5],
+    [`sign-in-ip:${ip}`, 30],
+    [`sign-in-account:${account}`, 20]
+  ];
+}
+
+function tooManyTries(res, wait) {
+  return res.status(429).json({
+    error: `Too many wrong tries. Please wait ${wait} minute${wait === 1 ? '' : 's'}, or reset your password with Forgot password.`
+  });
+}
+
+// Compared with when an account does not exist, so a wrong name takes as long to answer as a wrong password.
+let dummyPasswordHash = '';
+function passwordMatches(user, password) {
+  if (user) return bcrypt.compareSync(password, user.password_hash);
+  dummyPasswordHash ||= bcrypt.hashSync(crypto.randomBytes(12).toString('hex'), 10);
+  bcrypt.compareSync(password, dummyPasswordHash);
+  return false;
+}
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, path.join(uploadDir, 'attachments')),
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname || '').slice(0, 8);
-    cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`);
+    cb(null, `${Date.now()}-${crypto.randomBytes(9).toString('hex')}${ext}`);
   }
 });
+// Photos, PDFs, Word and Excel files, and plain text. Not web pages or SVG pictures, which could run scripts.
+const ATTACHMENT_TYPES = /^image\/(jpe?g|png|webp|gif|heic|heif)$|^application\/pdf$|msword|officedocument|^text\/(plain|csv)$/;
 const upload = multer({
   storage,
   limits: { fileSize: 8 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const ok = /image\/|pdf|msword|officedocument|text\//.test(file.mimetype);
+    const ok = ATTACHMENT_TYPES.test(file.mimetype);
     cb(ok ? null : new Error('File type not allowed'), ok);
   }
 });
@@ -173,8 +312,7 @@ function registrationTokenHash(token) {
 
 function registrationRateLimited(req, action, limit) {
   const now = new Date();
-  const remoteAddress = req.socket?.remoteAddress || 'unknown';
-  const fingerprint = crypto.createHash('sha256').update(`${action}:${remoteAddress}`).digest('hex');
+  const fingerprint = crypto.createHash('sha256').update(`${action}:${clientIp(req)}`).digest('hex');
   const record = db.prepare('SELECT * FROM registration_rate_limits WHERE fingerprint = ?').get(fingerprint);
   const startedAt = record ? new Date(record.window_started_at) : null;
   const expired = !startedAt || Number.isNaN(startedAt.getTime()) || now.getTime() - startedAt.getTime() >= 15 * 60 * 1000;
@@ -203,13 +341,7 @@ function findRegistrationChallenge(token) {
 }
 
 function registrationPasswordError(password) {
-  if (typeof password !== 'string' || password.length < 12 || Buffer.byteLength(password, 'utf8') > 72) {
-    return 'Password must be 12 to 72 bytes long';
-  }
-  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
-    return 'Password must include uppercase and lowercase letters, a number, and a symbol';
-  }
-  return '';
+  return passwordProblem(password);
 }
 
 function paginate(req) {
@@ -262,7 +394,7 @@ function publicUser(u) {
     passwordChangedAt: u.password_changed_at || null,
     hasPin: !!u.pin_hash,
     preferences: preferencesOf(u),
-    avatarUrl: u.avatar_path ? `/uploads/avatars/${u.avatar_path}` : null
+    avatarUrl: u.avatar_path ? privateUploadUrl('avatars', u.avatar_path) : null
   };
 }
 
@@ -505,7 +637,7 @@ function attachmentsOf(ownerType, ownerId) {
     .map((a) => ({
       id: a.id,
       name: a.original_name,
-      url: `/uploads/attachments/${a.filename}`,
+      url: privateUploadUrl('attachments', a.filename),
       mime: a.mime
     }));
 }
@@ -547,6 +679,11 @@ app.get('/api/settings/public', (_req, res) => {
 app.post('/api/support/buyer-code', (req, res) => {
   const { message, contact } = req.body || {};
   if (!message) return res.status(400).json({ error: 'Please describe how we can help' });
+  // Anyone can send this form: at most 5 from one address in 15 minutes.
+  const limits = [[`buyer-code-help:${clientIp(req)}`, 5]];
+  const wait = wrongTryWait(limits);
+  if (wait) return res.status(429).json({ error: `You have sent several requests. Please wait ${wait} minute${wait === 1 ? '' : 's'}, or call us.` });
+  countWrongTry(limits);
   db.prepare('INSERT INTO support_requests(type,message,contact) VALUES (?,?,?)').run(
     'buyer_code',
     message,
@@ -823,14 +960,21 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(400).json({ error: pin === '' && body.pin != null ? 'Enter your PIN' : 'Buyer ID or email, and password, are required' });
   }
   const user = findUserForLogin(identifier);
+  const limits = signInLimits(req, user, identifier);
+  const wait = wrongTryWait(limits);
+  if (wait) return tooManyTries(res, wait);
   if (pin) {
-    if (!user) return res.status(401).json({ error: 'Invalid Buyer ID or PIN' });
+    if (!user) {
+      countWrongTry(limits);
+      return res.status(401).json({ error: 'Invalid Buyer ID or PIN' });
+    }
     if (!user.pin_hash) return res.status(400).json({ error: 'PIN sign-in is not set up for this account. Sign in with your password.' });
     if (user.status !== 'active') return res.status(403).json({ error: 'Account is deactivated' });
     if (user.pin_failed_attempts >= PIN_MAX_ATTEMPTS) {
       return res.status(423).json({ error: 'PIN sign-in is locked after too many wrong tries. Sign in with your password to unlock it.' });
     }
     if (!bcrypt.compareSync(pin, user.pin_hash)) {
+      countWrongTry(limits);
       const attempts = user.pin_failed_attempts + 1;
       db.prepare('UPDATE users SET pin_failed_attempts = ? WHERE id = ?').run(attempts, user.id);
       const left = PIN_MAX_ATTEMPTS - attempts;
@@ -839,12 +983,14 @@ app.post('/api/auth/login', (req, res) => {
       });
     }
   } else {
-    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    if (!passwordMatches(user, password)) {
+      countWrongTry(limits);
       return res.status(401).json({ error: 'Invalid Buyer ID, email or password' });
     }
     if (user.status !== 'active') return res.status(403).json({ error: 'Account is deactivated' });
   }
-  // A successful sign-in (with the password too) clears wrong PIN tries.
+  // A successful sign-in (with the password too) clears wrong PIN tries, and this device's wrong tries for the account.
+  wrongTries.delete(limits[0][0]);
   db.prepare('UPDATE users SET pin_failed_attempts = 0 WHERE id = ?').run(user.id);
   // The phone names its fingerprint sign-in (if on), so this session is tied to it. fingerprintLinked
   // tells the phone whether that is still on: it may have been turned off from another device.
@@ -876,6 +1022,11 @@ app.post('/api/auth/login/fingerprint', (req, res) => {
 
 app.post('/api/auth/forgot-password', async (req, res) => {
   try {
+    // Each request may email a code: at most 10 from one address in 15 minutes (each email has its own hourly limit too).
+    const limits = [[`forgot-password:${clientIp(req)}`, 10]];
+    const wait = wrongTryWait(limits);
+    if (wait) return res.status(429).json({ error: `Too many requests. Please wait ${wait} minute${wait === 1 ? '' : 's'} and try again.` });
+    countWrongTry(limits);
     const email = String(req.body?.email || '').trim();
     const user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(email);
     if (!user) return res.json({ ok: true, message: 'If the email exists, an OTP was sent.' });
@@ -2863,6 +3014,102 @@ app.get('/api/admin/reports/:type', authRequired(db), requirePerm('reports'), (r
   else if (type === 'activity') items = db.prepare('SELECT actor,action,detail,created_at FROM activities ORDER BY id DESC LIMIT 200').all();
   else return res.status(404).json({ error: 'Unknown report' });
   res.json({ items });
+});
+
+// ---- Privacy Policy, Terms of Use and account deletion ----
+
+/** The contact details the policies give (Admin Panel settings) and the server's web address (PUBLIC_URL). */
+function legalContext() {
+  return {
+    email: getSetting(db, 'supportEmail', ''),
+    phone: getSetting(db, 'supportPhone', ''),
+    publicUrl: String(process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '')
+  };
+}
+
+// The app's Privacy policy and Terms screens, for anyone (guests too).
+app.get('/api/legal/:kind', (req, res) => {
+  const doc = legalDocument(req.params.kind, legalContext());
+  if (!doc) return res.status(404).json({ error: 'Not found' });
+  res.json(doc);
+});
+
+/** A public web page: nothing on it loads from elsewhere, and other sites cannot frame it. */
+function sendWebPage(res, html, status = 200) {
+  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(status).type('html').send(html);
+}
+
+// Public web pages for Google Play and anyone without the app (nginx sends these addresses to the API).
+app.get('/privacy', (_req, res) => sendWebPage(res, legalPage(legalDocument('privacy', legalContext()))));
+app.get('/terms', (_req, res) => sendWebPage(res, legalPage(legalDocument('terms', legalContext()))));
+app.get('/delete-account', (_req, res) => sendWebPage(res, deletionPage(legalContext())));
+
+/**
+ * Deletes a buyer's app account and what the app keeps about its use: sign-ins, fingerprint and PIN sign-in,
+ * profile photo, preferences, notifications, recently viewed products and pending codes. The buyer's record and
+ * trade records (orders, invoices, payments, enquiries, complaints, containers) are Krishna Overseas's business
+ * records and stay; the Buyer Code can be registered again.
+ */
+function deleteBuyerAccount(user, where) {
+  const buyer = db.prepare('SELECT buyer_code FROM buyers WHERE id = ?').get(user.buyer_id);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(user.id);
+    db.prepare('DELETE FROM fingerprint_devices WHERE user_id = ?').run(user.id);
+    db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(user.id);
+    db.prepare('DELETE FROM notifications WHERE user_id = ? OR buyer_id = ?').run(user.id, user.buyer_id);
+    db.prepare('DELETE FROM recently_viewed WHERE buyer_id = ?').run(user.buyer_id);
+    db.prepare('DELETE FROM otps WHERE lower(email) = lower(?)').run(user.email);
+    db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+    db.prepare(`UPDATE buyers SET registration_status = 'pending' WHERE id = ?`).run(user.buyer_id);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+  removeAvatarFile(user.avatar_path);
+  logActivity('system', 'account_deleted', `${buyer?.buyer_code || 'Buyer'}: app account ${user.app_user_id} deleted by the buyer ${where}`);
+}
+
+// Profile > Delete account: a buyer deletes their own app account, confirming with their password.
+app.post('/api/account/delete', authRequired(db), (req, res) => {
+  const user = userById(req.user.id);
+  if (user.role !== 'buyer') return res.status(403).json({ error: 'Staff accounts are removed by a Super Admin in the Admin Panel.' });
+  const password = String(req.body?.password || '');
+  if (!password) return res.status(400).json({ error: 'Enter your password' });
+  const limits = signInLimits(req, user, user.email);
+  const wait = wrongTryWait(limits);
+  if (wait) return tooManyTries(res, wait);
+  // 400, not 401: the app signs out on a 401.
+  if (!passwordMatches(user, password)) {
+    countWrongTry(limits);
+    return res.status(400).json({ error: 'Wrong password' });
+  }
+  deleteBuyerAccount(user, 'in the app');
+  res.json({ ok: true });
+});
+
+// The web page's form (/delete-account): the Buyer ID or email and password, for someone without the app.
+app.post('/delete-account', express.urlencoded({ extended: false, limit: '4kb' }), (req, res) => {
+  const identifier = String(req.body?.identifier || '').trim().slice(0, 200);
+  const password = String(req.body?.password || '');
+  const show = (status, state) => sendWebPage(res, deletionPage(legalContext(), { identifier, ...state }), status);
+  if (!identifier || !password) return show(400, { error: 'Enter your Buyer ID or email, and your password.' });
+  if (req.body?.confirm !== 'yes') return show(400, { error: 'Tick the box to confirm that you want to delete your account.' });
+  const user = findUserForLogin(identifier);
+  const limits = signInLimits(req, user, identifier);
+  const wait = wrongTryWait(limits);
+  if (wait) return show(429, { error: `Too many wrong tries. Please wait ${wait} minute${wait === 1 ? '' : 's'} and try again.` });
+  if (!passwordMatches(user, password)) {
+    countWrongTry(limits);
+    return show(401, { error: 'The Buyer ID, email or password is not right.' });
+  }
+  if (user.role !== 'buyer') return show(403, { error: 'This is a staff account. A Super Admin removes staff accounts in the Admin Panel.' });
+  deleteBuyerAccount(user, 'on the web');
+  show(200, { done: true, identifier: '' });
 });
 
 app.use((err, _req, res, _next) => {

@@ -63,6 +63,11 @@ const TOKEN_KEY = 'bc_token';
 const USER_KEY = 'bc_user';
 /** Set while someone browses without an account (Continue as Guest), so the app reopens on the guest home. */
 const GUEST_KEY = 'bc_guest';
+/** "admin" after Admin Login was chosen or staff signed in on this device, so the login screen opens as Admin Login. */
+const LOGIN_AS_KEY = 'bc_login_as';
+
+/** Which login the login screen shows: the buyers' (Buyer ID) or Admin Login (staff, with their email). */
+export type LoginAs = 'buyer' | 'admin';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -76,6 +81,9 @@ export class AuthService {
   private guestSig = signal(localStorage.getItem(GUEST_KEY) === '1');
   /** Browsing as a guest: no account and no token, only the public catalog and company pages. */
   isGuest = computed(() => this.guestSig() && !this.tokenSig());
+  private loginAsSig = signal<LoginAs>(localStorage.getItem(LOGIN_AS_KEY) === 'admin' ? 'admin' : 'buyer');
+  /** The login screen's form: the buyers' or Admin Login. Follows the last choice or sign-in on this device. */
+  loginAs = computed(() => this.loginAsSig());
   /** Why the user was signed out without asking, shown on the login screen. */
   sessionNotice = signal('');
 
@@ -109,11 +117,21 @@ export class AuthService {
     this.applyDisplayPrefs(user);
     this.sessionNotice.set('');
     this.setGuest(false);
+    this.setLoginAs(user.role === 'buyer' ? 'buyer' : 'admin');
+  }
+
+  /** Shows the buyers' login or Admin Login next time the login screen opens (Admin Login on Welcome or Login). */
+  setLoginAs(as: LoginAs) {
+    if (as === 'admin') localStorage.setItem(LOGIN_AS_KEY, 'admin');
+    else localStorage.removeItem(LOGIN_AS_KEY);
+    this.loginAsSig.set(as);
   }
 
   /** Continue as Guest: browse without an account. Signing in ends it. */
   startGuest() {
     this.setGuest(true);
+    // A guest who logs in is a buyer.
+    this.setLoginAs('buyer');
     // A notice from an earlier visit to the login screen no longer applies.
     this.sessionNotice.set('');
   }
@@ -195,7 +213,20 @@ export class AuthService {
       /* ignore */
     }
     this.clear();
-    await this.router.navigateByUrl('/welcome');
+    // Staff go back to Admin Login; buyers to Welcome.
+    await this.router.navigateByUrl(this.loginAs() === 'admin' ? '/login' : '/welcome');
+  }
+
+  /** After Profile > Delete account: forgets the account on this phone (sign-in, fingerprint, remembered Buyer ID) and opens Welcome. */
+  async accountDeleted() {
+    const userId = this.user()?.id;
+    if (userId != null && this.fingerprint.record()?.userId === userId) await this.fingerprint.forget();
+    // Saved by the login screen's "Remember me" (pages/auth/login.page.ts).
+    localStorage.removeItem('bc_remember_id');
+    localStorage.removeItem('bc_login_method');
+    this.clear();
+    this.setLoginAs('buyer');
+    await this.router.navigateByUrl('/welcome', { replaceUrl: true });
   }
 
   homeForRole(role?: Role) {

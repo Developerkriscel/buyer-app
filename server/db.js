@@ -1050,6 +1050,122 @@ function nextSeq(db, prefix, table, column) {
   return `${prefix}-${String((row.c || 0) + 1).padStart(5, '0')}`;
 }
 
+/** The departments and subcategories of CATEGORY_SEED, for a new database. Returns their ids by name. */
+function seedCategories(db) {
+  const insertCat = db.prepare('INSERT INTO categories(name,parent_id,description,sort_order,image_url) VALUES (?,?,?,?,?)');
+  const categoryIds = new Map();
+  const departmentOf = new Map();
+  CATEGORY_SEED.forEach(([name, description, children], index) => {
+    const departmentId = Number(insertCat.run(name, null, description, index + 1, CATEGORY_BANNERS[name] || null).lastInsertRowid);
+    categoryIds.set(name, departmentId);
+    children.forEach(([childName, childDescription], childIndex) => {
+      const childId = insertCat.run(childName, departmentId, childDescription, childIndex + 1, CATEGORY_BANNERS[childName] || null).lastInsertRowid;
+      categoryIds.set(childName, Number(childId));
+      departmentOf.set(childName, departmentId);
+    });
+  });
+  return { categoryIds, departmentOf };
+}
+
+/** The products of PRODUCT_SEED and their specs, filed under seedCategories' categories. Returns their ids by SKU. */
+function seedProducts(db, { categoryIds, departmentOf }) {
+  const insertProduct = db.prepare(`
+    INSERT INTO products(sku,name,description,category_id,subcategory_id,price,mrp,featured,availability,image_url)
+    VALUES (?,?,?,?,?,?,?,?,?,?)
+  `);
+  const productIds = new Map();
+  PRODUCT_SEED.forEach(([sku, name, description, category, price, mrp, featured, availability], i) => {
+    // A product filed under a subcategory also belongs to that subcategory's department.
+    const departmentId = departmentOf.get(category);
+    const categoryId = departmentId ?? categoryIds.get(category);
+    const subcategoryId = departmentId ? categoryIds.get(category) : null;
+    const info = insertProduct.run(sku, name, description, categoryId, subcategoryId, price, mrp, featured, availability, `/assets/products/${i + 1}.svg`);
+    productIds.set(sku, Number(info.lastInsertRowid));
+  });
+  const insertSpec = db.prepare('INSERT INTO product_specs(product_id,spec_key,spec_value) VALUES (?,?,?)');
+  for (const [sku, key, value] of PRODUCT_SPEC_SEED) insertSpec.run(productIds.get(sku), key, value);
+  return productIds;
+}
+
+/** Why a password is too weak, or '' when it will do. Buyers' passwords and the first Super Admin's follow it. */
+function passwordProblem(password) {
+  if (typeof password !== 'string' || password.length < 12 || Buffer.byteLength(password, 'utf8') > 72) {
+    return 'Password must be 12 to 72 bytes long';
+  }
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return 'Password must include uppercase and lowercase letters, a number, and a symbol';
+  }
+  return '';
+}
+
+/** A live server: NODE_ENV=production in .env. The offline app's API has no NODE_ENV, so it keeps its demo data. */
+function isProduction() {
+  return process.env.NODE_ENV === 'production';
+}
+
+/** SAMPLE_PRODUCTS=true: a live server gets the sample catalog products too (see seedProduction). */
+function wantsSampleProducts() {
+  return /^(1|true|yes)$/i.test(String(process.env.SAMPLE_PRODUCTS || '').trim());
+}
+
+/**
+ * A live server's start. A new database gets the settings, the catalog's departments, and its first Super Admin
+ * from SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD; seedContentDefaults then adds the brands and About us.
+ * Unlike seed(), no demo buyers, staff, orders, invoices, containers, promotions or offers, and no products unless
+ * SAMPLE_PRODUCTS=true. The Super Admin adds staff, buyers and the catalog in the Admin Panel.
+ */
+function seedProduction(db) {
+  const samples = wantsSampleProducts();
+  if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {
+    const email = String(process.env.SUPER_ADMIN_EMAIL || '').trim();
+    const password = String(process.env.SUPER_ADMIN_PASSWORD || '');
+    const problem = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'SUPER_ADMIN_EMAIL is not an email address' : passwordProblem(password);
+    if (problem) {
+      throw new Error(
+        `First start of a live server (NODE_ENV=production): set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD in .env to create ` +
+          `the first Super Admin. ${problem.replace(/^Password/, 'SUPER_ADMIN_PASSWORD')}.`
+      );
+    }
+    db.exec('BEGIN');
+    try {
+      const settings = {
+        otpValidityMinutes: '5',
+        otpResendCooldownSeconds: '60',
+        otpMaxAttempts: '5',
+        allowDevOtpEcho: 'false',
+        appName: 'Buyer Connect',
+        supportEmail: String(process.env.SUPPORT_EMAIL || '').trim(),
+        supportPhone: String(process.env.SUPPORT_PHONE || '').trim(),
+        notifyEmailEnabled: 'true',
+        complaintReopenDays: '14'
+      };
+      for (const [key, value] of Object.entries(settings)) {
+        if (getSetting(db, key, null) == null) setSetting(db, key, value);
+      }
+      if (!db.prepare('SELECT 1 FROM categories LIMIT 1').get()) {
+        const categories = seedCategories(db);
+        if (samples) seedProducts(db, categories);
+      }
+      db.prepare(`INSERT INTO users(app_user_id,email,password_hash,role,buyer_id,status) VALUES (?,?,?,'super_admin',NULL,'active')`).run(
+        nextSeq(db, 'ADM', 'users', 'app_user_id'),
+        email,
+        bcrypt.hashSync(password, 10)
+      );
+      db.prepare('INSERT INTO activities(actor,action,detail) VALUES (?,?,?)').run('system', 'setup', `First Super Admin ${email} created`);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    console.log(`Live server set up: first Super Admin ${email}. You can now remove SUPER_ADMIN_PASSWORD from .env.`);
+  }
+  addPrivateLabelDepartment(db);
+  if (samples) {
+    syncCatalogSamples(db);
+    addPrivateLabelSamples(db);
+  }
+}
+
 function seed(db) {
   const existing = db.prepare('SELECT COUNT(*) AS c FROM users').get();
   if (existing.c > 0) return;
@@ -1157,34 +1273,7 @@ function seed(db) {
   insertUser.run('ADM-00005', 'support@buyerconnect.local', hash('Support@123'), 'support', null, 'active');
   insertUser.run('APP-00001', 'priya.sharma@acme-retail.example', hash('Buyer@123'), 'buyer', 1, 'active');
 
-  const insertCat = db.prepare('INSERT INTO categories(name,parent_id,description,sort_order,image_url) VALUES (?,?,?,?,?)');
-  const categoryIds = new Map();
-  const departmentOf = new Map();
-  CATEGORY_SEED.forEach(([name, description, children], index) => {
-    const departmentId = Number(insertCat.run(name, null, description, index + 1, CATEGORY_BANNERS[name] || null).lastInsertRowid);
-    categoryIds.set(name, departmentId);
-    children.forEach(([childName, childDescription], childIndex) => {
-      const childId = insertCat.run(childName, departmentId, childDescription, childIndex + 1, CATEGORY_BANNERS[childName] || null).lastInsertRowid;
-      categoryIds.set(childName, Number(childId));
-      departmentOf.set(childName, departmentId);
-    });
-  });
-
-  const insertProduct = db.prepare(`
-    INSERT INTO products(sku,name,description,category_id,subcategory_id,price,mrp,featured,availability,image_url)
-    VALUES (?,?,?,?,?,?,?,?,?,?)
-  `);
-  const productIds = new Map();
-  PRODUCT_SEED.forEach(([sku, name, description, category, price, mrp, featured, availability], i) => {
-    // A product filed under a subcategory also belongs to that subcategory's department.
-    const departmentId = departmentOf.get(category);
-    const categoryId = departmentId ?? categoryIds.get(category);
-    const subcategoryId = departmentId ? categoryIds.get(category) : null;
-    const info = insertProduct.run(sku, name, description, categoryId, subcategoryId, price, mrp, featured, availability, `/assets/products/${i + 1}.svg`);
-    productIds.set(sku, Number(info.lastInsertRowid));
-  });
-  const insertSpec = db.prepare('INSERT INTO product_specs(product_id,spec_key,spec_value) VALUES (?,?,?)');
-  for (const [sku, key, value] of PRODUCT_SPEC_SEED) insertSpec.run(productIds.get(sku), key, value);
+  const productIds = seedProducts(db, seedCategories(db));
   const productName = (sku) => PRODUCT_SEED.find((item) => item[0] === sku)[1];
 
   const insertOrder = db.prepare(`
@@ -2120,14 +2209,19 @@ function seedContentDefaults(db) {
 function getDb() {
   const db = openDb();
   migrate(db);
-  seed(db);
-  seedRegistrationTestBuyers(db);
-  syncCatalogSamples(db);
-  addPrivateLabelDepartment(db);
-  addPrivateLabelSamples(db);
-  seedActiveBuyerDemoData(db);
-  seedTradeDemoData(db);
-  seedContainerDemoData(db);
+  if (isProduction()) {
+    seedProduction(db);
+  } else {
+    // Testing: demo buyers, staff and records (see the README for the sign-ins).
+    seed(db);
+    seedRegistrationTestBuyers(db);
+    syncCatalogSamples(db);
+    addPrivateLabelDepartment(db);
+    addPrivateLabelSamples(db);
+    seedActiveBuyerDemoData(db);
+    seedTradeDemoData(db);
+    seedContainerDemoData(db);
+  }
   seedContentDefaults(db);
   assignProductBrands(db);
   syncRegistrationStatus(db);
@@ -2137,6 +2231,8 @@ function getDb() {
 module.exports = {
   getDb,
   assignProductBrands,
+  passwordProblem,
+  isProduction,
   getSetting,
   setSetting,
   nextSeq,

@@ -27,11 +27,15 @@ export const guestModeGuard: CanActivateFn = () => {
   return true;
 };
 
-/** Where the app opens: the signed-in home, the guest home after Continue as Guest, otherwise Welcome. */
+/**
+ * Where the app opens: the signed-in home, the guest home after Continue as Guest, Admin Login after staff used this
+ * device, otherwise Welcome.
+ */
 export const startPage = () => {
   const auth = inject(AuthService);
   if (auth.token()) return auth.homeForRole(auth.user()?.role);
-  return auth.isGuest() ? '/guest/home' : '/welcome';
+  if (auth.isGuest()) return '/guest/home';
+  return auth.loginAs() === 'admin' ? '/login' : '/welcome';
 };
 
 export const staffGuard: CanActivateFn = () => {

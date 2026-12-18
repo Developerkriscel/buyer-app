@@ -454,6 +454,21 @@ form {
   font-size: 18px;
 }
 
+/* Admin Login, below Continue as Guest: the same card, in the Admin Panel's navy. */
+.admin-entry {
+  margin-top: 10px;
+}
+
+.admin-entry .guest-icon {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+/* Admin Login's way back to the buyers' login. */
+.buyer-switch {
+  margin-top: 22px;
+}
+
 .guest-button:focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 2px;

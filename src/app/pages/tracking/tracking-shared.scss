@@ -1,0 +1,344 @@
+// Shared by the pages Quick Access on Home opens: containers, shipments, order updates and documents.
+// Cards, chips and notes come from ../orders/orders-shared.scss.
+
+.tk-intro {
+  margin: 0 4px 14px;
+  color: #64748b;
+  font-size: var(--bc-fs-sm);
+  line-height: 1.45;
+}
+
+.tk-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 20px 4px 10px;
+  color: #0f172a;
+  font-size: var(--bc-fs-md);
+  font-weight: 700;
+}
+
+.tk-section-title:first-child {
+  margin-top: 0;
+}
+
+.tk-section-title small {
+  color: #64748b;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+}
+
+// Total and counts at the top of the containers page.
+.tk-summary {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #eff6ff 0%, #dbeafe 100%);
+}
+
+.tk-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 2px 12px;
+}
+
+.tk-total strong {
+  color: #1e3a8a;
+  font-size: var(--bc-fs-2xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tk-total span {
+  color: #334155;
+  font-size: var(--bc-fs-sm);
+  font-weight: 600;
+}
+
+.tk-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tk-counts div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.tk-counts strong {
+  color: #0f172a;
+  font-size: var(--bc-fs-lg);
+  font-weight: 700;
+}
+
+.tk-counts span {
+  color: #475569;
+  font-size: var(--bc-fs-xs);
+}
+
+@media (min-width: 600px) {
+  .tk-counts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// An icon tile beside a card's heading.
+.tk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tk-icon {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 20px;
+}
+
+.tk-sub {
+  color: #64748b;
+  font-size: var(--bc-fs-xs);
+  overflow-wrap: anywhere;
+}
+
+// Label and value rows inside a card.
+.tk-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  font-size: var(--bc-fs-sm);
+}
+
+.tk-details dt {
+  color: #64748b;
+}
+
+.tk-details dd {
+  margin: 0;
+  color: #0f172a;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tk-latest {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: var(--bc-fs-sm);
+  line-height: 1.4;
+}
+
+.tk-latest small {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-size: var(--bc-fs-xs);
+}
+
+.oe-bottom .tk-order {
+  flex: 1;
+  min-width: 0;
+  color: #1d4ed8;
+  font-size: var(--bc-fs-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+// Order updates: a timeline, newest first, under a heading for each day.
+.tk-timeline {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-event {
+  display: flex;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tk-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 32px;
+}
+
+.tk-dot {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.tk-line {
+  flex: 1;
+  width: 2px;
+  min-height: 12px;
+  margin: 4px 0;
+  border-radius: 2px;
+  background: #e2e8f0;
+}
+
+.tk-timeline li:last-child .tk-line {
+  visibility: hidden;
+}
+
+.tk-event-body {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.tk-event-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tk-event-top strong {
+  color: #0f172a;
+  font-size: var(--bc-fs-sm);
+  font-weight: 700;
+}
+
+.tk-event-top time {
+  flex: none;
+  color: #64748b;
+  font-size: var(--bc-fs-xs);
+}
+
+.tk-event-body p {
+  margin: 4px 0 0;
+  color: #334155;
+  font-size: var(--bc-fs-sm);
+  line-height: 1.4;
+}
+
+.tk-event-order {
+  display: block;
+  margin-top: 6px;
+  color: #1d4ed8;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+}
+
+// Documents: one row a file; the whole row downloads it.
+.tk-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-doc:disabled {
+  cursor: progress;
+}
+
+.tk-doc-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tk-doc-text strong {
+  color: #0f172a;
+  font-size: var(--bc-fs-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tk-doc-action {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 19px;
+}
+
+.tk-doc-action ion-spinner {
+  width: 18px;
+  height: 18px;
+}
+
+// Touch feedback, and a lift on screens with a mouse.
+.oe-card,
+.tk-event-body,
+.tk-doc {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.oe-card:active,
+.tk-event:active .tk-event-body,
+.tk-doc:active {
+  background: #f8fafc;
+}
+
+@media (hover: hover) {
+  .oe-card:hover,
+  .tk-event:hover .tk-event-body,
+  .tk-doc:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+  }
+}
+
+.tk-retry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tk-retry .oe-more {
+  width: auto;
+  padding: 10px 20px;
+}

@@ -1,0 +1,234 @@
+// Shared by the guest pages (pages/guest): width, section headings, grids and notes. Colours and type follow the
+// buyer pages (theme/variables.scss).
+
+ion-toolbar {
+  --background: #fff;
+  --border-width: 0;
+}
+
+.guest-page {
+  --background: #f8fafc;
+}
+
+.guest-shell {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+  color: #0f172a;
+}
+
+.guest-section {
+  margin-top: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: var(--bc-fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.section-head p {
+  margin: 3px 0 0;
+  color: #64748b;
+  font-size: var(--bc-fs-sm);
+  line-height: 1.4;
+}
+
+.section-head > a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0;
+  color: #1d4ed8;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+// As on the buyer's Home.
+.section-head > a ion-icon {
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+// Promotions carousel on the guest Home, as on the buyer's Home (home.page.scss). The card is home-promo.scss.
+.promo-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 3px 9px;
+  color: #475569;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1d4ed8;
+  font-size: var(--bc-fs-xs);
+  letter-spacing: 0.1em;
+}
+
+.live-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+// Swipe sideways through the promotions; each card fills the width and snaps into place.
+.promo-track {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin-bottom: -8px;
+  padding: 2px 0 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.promo-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 0 7px;
+}
+
+.carousel-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.carousel-dots button.selected {
+  width: 16px;
+  background: #2563eb;
+}
+
+@media (max-width: 360px) {
+  .promo-card {
+    min-height: 198px;
+    padding: 19px 15px;
+  }
+
+  .promo-copy {
+    max-width: 62%;
+  }
+
+  .promo-art {
+    width: 40%;
+  }
+
+  .card-back {
+    right: 8px;
+  }
+
+  .card-front {
+    right: 44px;
+  }
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.empty-note,
+.load-error {
+  margin: 8px 0;
+  padding: 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  background: #fff;
+  color: #64748b;
+  font-size: var(--bc-fs-sm);
+  text-align: center;
+}
+
+.load-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.retry {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.guest-cta {
+  margin-top: 28px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+@media (min-width: 600px) {
+  .guest-shell {
+    padding: 20px 24px 40px;
+  }
+}
+
+@media (min-width: 720px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .guest-section {
+    margin-top: 36px;
+  }
+}

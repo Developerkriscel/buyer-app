@@ -1,0 +1,326 @@
+// Promotion card of the Home carousel.
+// Shared by Home and the Admin Panel's preview, so a preview looks the way buyers will see it.
+// Home loads this file before home.page.scss, whose media queries adjust these rules.
+
+.promo-card {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 212px;
+  overflow: hidden;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 21px;
+  border: 1px solid rgba(96, 165, 250, 0.75);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 87% 14%, rgba(96, 165, 250, 0.45) 0, rgba(96, 165, 250, 0) 32%),
+    linear-gradient(118deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(30, 58, 138, 0.16);
+}
+
+.promo-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 58%;
+}
+
+.promo-kicker {
+  margin: 0 0 7px;
+  color: #93c5fd;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.promo-copy h2 {
+  margin: 0;
+  font-size: var(--bc-fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.promo-subtitle {
+  margin: 8px 0 13px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: var(--bc-fs-sm);
+  line-height: 1.45;
+}
+
+.promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e3a8a;
+  font-size: var(--bc-fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.promo-cta ion-icon {
+  font-size: 15px;
+}
+
+// Card colours: blue for live sales, indigo for upcoming ones, emerald and ocean for offers.
+.promo-card[data-tone='indigo'] {
+  border-color: rgba(165, 180, 252, 0.75);
+  background:
+    radial-gradient(ellipse at 87% 14%, rgba(165, 180, 252, 0.45) 0, rgba(165, 180, 252, 0) 32%),
+    linear-gradient(118deg, #1e1b4b 0%, #3730a3 50%, #6366f1 100%);
+  box-shadow: 0 8px 20px rgba(55, 48, 163, 0.18);
+}
+
+.promo-card[data-tone='emerald'] {
+  border-color: rgba(110, 231, 183, 0.6);
+  background:
+    radial-gradient(ellipse at 87% 14%, rgba(110, 231, 183, 0.4) 0, rgba(110, 231, 183, 0) 32%),
+    linear-gradient(118deg, #022c22 0%, #065f46 50%, #059669 100%);
+  box-shadow: 0 8px 20px rgba(6, 95, 70, 0.18);
+}
+
+.promo-card[data-tone='ocean'] {
+  border-color: rgba(125, 211, 252, 0.7);
+  background:
+    radial-gradient(ellipse at 87% 14%, rgba(125, 211, 252, 0.45) 0, rgba(125, 211, 252, 0) 32%),
+    linear-gradient(118deg, #082f49 0%, #075985 50%, #0284c7 100%);
+  box-shadow: 0 8px 20px rgba(7, 89, 133, 0.18);
+}
+
+.promo-card[data-tone='indigo'] .promo-kicker {
+  color: #c7d2fe;
+}
+
+.promo-card[data-tone='emerald'] .promo-kicker {
+  color: #a7f3d0;
+}
+
+.promo-card[data-tone='ocean'] .promo-kicker {
+  color: #bae6fd;
+}
+
+.promo-card[data-tone='indigo'] .promo-cta {
+  color: #3730a3;
+}
+
+.promo-card[data-tone='emerald'] .promo-cta {
+  color: #065f46;
+}
+
+.promo-card[data-tone='ocean'] .promo-cta {
+  color: #075985;
+}
+
+.promo-card[data-tone='indigo'] .art-sticker {
+  background: #c7d2fe;
+  color: #1e1b4b;
+}
+
+.promo-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 43%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.art-orbit {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+}
+
+.orbit-one {
+  top: 20px;
+  right: -34px;
+  width: 185px;
+  height: 185px;
+}
+
+.orbit-two {
+  top: 44px;
+  right: -10px;
+  width: 136px;
+  height: 136px;
+}
+
+.art-card {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 15px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+  transform: rotate(9deg);
+}
+
+.card-back {
+  top: 62px;
+  right: 34px;
+  width: 91px;
+  height: 111px;
+  background: linear-gradient(145deg, #e9b98f, #c98552);
+  color: #fff;
+}
+
+.card-back ion-icon {
+  font-size: 44px;
+}
+
+.card-front {
+  top: 44px;
+  right: 76px;
+  width: 76px;
+  height: 101px;
+  gap: 8px;
+  background: linear-gradient(145deg, #eff6ff, #bfdbfe);
+  color: #1d4ed8;
+  transform: rotate(-9deg);
+}
+
+.card-front span {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+
+.card-front ion-icon {
+  font-size: 21px;
+}
+
+.art-sticker {
+  position: absolute;
+  right: 5px;
+  bottom: 24px;
+  display: grid;
+  width: 49px;
+  height: 49px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #93c5fd;
+  color: #172554;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(10deg);
+}
+
+// An upcoming sale: a calendar page showing the start date.
+.art-calendar {
+  position: absolute;
+  top: 46px;
+  right: 24px;
+  display: flex;
+  width: 88px;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 10px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+  transform: rotate(-6deg);
+}
+
+.cal-month {
+  width: 100%;
+  padding: 6px 0;
+  background: #6366f1;
+  color: #fff;
+  font-size: var(--bc-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.cal-day {
+  margin-top: 4px;
+  color: #1e1b4b;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cal-note {
+  color: #6366f1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+// An offer: a coupon with notched sides, the saving and the coupon code.
+.art-coupon {
+  position: absolute;
+  top: 50px;
+  right: 16px;
+  display: flex;
+  width: 104px;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 10px 10px;
+  background:
+    radial-gradient(circle at 0 58%, transparent 9px, #fff 10px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 58%, transparent 9px, #fff 10px) right / 51% 100% no-repeat;
+  border-radius: 14px;
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.3));
+  transform: rotate(7deg);
+}
+
+.coupon-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.coupon-value {
+  color: #0f172a;
+  font-size: var(--bc-fs-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.coupon-code {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 7px;
+  overflow: hidden;
+  border-top: 1.5px dashed #cbd5e1;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// A promotion with its own picture: the picture fills the right side and fades into the card behind the text.
+.promo-art.has-photo {
+  width: 50%;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.25) 45%, rgba(15, 23, 42, 0) 70%);
+  }
+}

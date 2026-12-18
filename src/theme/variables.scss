@@ -1,0 +1,40 @@
+:root {
+  --ion-color-primary: #2563eb;
+  --ion-color-primary-rgb: 37, 99, 235;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1d4ed8;
+  --ion-color-primary-tint: #3b82f6;
+
+  --ion-color-secondary: #1e293b;
+  --ion-color-secondary-rgb: 30, 41, 59;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-shade: #0b1120;
+  --ion-color-secondary-tint: #334155;
+
+  --ion-color-tertiary: #0ea5e9;
+  --ion-color-success: #059669;
+  --ion-color-warning: #d97706;
+  --ion-color-danger: #dc2626;
+  --ion-color-medium: #94a3b8;
+  --ion-color-light: #f1f5f9;
+
+  --ion-background-color: #f1f5f9;
+  --ion-text-color: #0f172a;
+  --ion-font-family: var(--bc-font);
+  --bc-primary: #2563eb;
+  --bc-ink: #0f172a;
+  --bc-muted: #64748b;
+  --bc-card: #ffffff;
+  --bc-radius: 16px;
+
+  // Type: one font and six sizes for the whole app. Use these instead of pixel values.
+  --bc-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --bc-fs-xs: 12px; // labels in spaced capitals, tags, tab labels
+  --bc-fs-sm: 13px; // secondary text: addresses, dates, descriptions, chips
+  --bc-fs-md: 15px; // body: list rows, product names, inputs, buttons, menu items
+  --bc-fs-lg: 18px; // section and card titles, page bar titles
+  --bc-fs-xl: 22px; // page and banner headings
+  --bc-fs-2xl: 28px; // big numbers: amount due, outstanding balance, totals
+  // Weights: 400 body, 500 labels, 600 titles and buttons, 700 headings and numbers.
+}

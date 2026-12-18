@@ -1,0 +1,223 @@
+// Shared by the My Orders and My Enquiries lists and the order and enquiry pages.
+
+// Room for longer titles; iOS mode leaves 90px each side by default.
+ion-title.oe-title {
+  padding-inline: 52px;
+}
+
+ion-toolbar {
+  --background: #fff;
+  --border-width: 0;
+}
+
+.oe-body {
+  padding: 16px 16px 28px;
+}
+
+.oe-card {
+  display: block;
+  margin-bottom: 12px;
+  padding: 14px 14px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  color: inherit;
+  text-decoration: none;
+}
+
+.oe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.oe-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+// The reference wraps rather than being cut off: the buyer may need all of it.
+.oe-heading strong {
+  color: #0f172a;
+  font-size: var(--bc-fs-md);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.oe-date {
+  color: #64748b;
+  font-size: var(--bc-fs-xs);
+}
+
+.oe-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.oe-chip ion-icon {
+  font-size: 14px;
+}
+
+.chip-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.chip-green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.chip-amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.chip-red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.chip-grey {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.oe-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+// "2 Products | Total: ₹5,697": the second part starts with a separator.
+.oe-meta {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  color: #334155;
+  font-size: var(--bc-fs-sm);
+  white-space: nowrap;
+}
+
+.oe-meta > span {
+  flex: none;
+}
+
+.oe-meta > span + span::before {
+  content: '|';
+  margin: 0 8px;
+  color: #cbd5e1;
+}
+
+.oe-meta > span.oe-fill {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oe-meta strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.oe-chevron {
+  flex: none;
+  color: #94a3b8;
+  font-size: 18px;
+}
+
+.oe-note {
+  margin: 24px 4px;
+  color: #64748b;
+  font-size: var(--bc-fs-sm);
+  text-align: center;
+}
+
+.oe-status {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.oe-more {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  font: inherit;
+  font-size: var(--bc-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.oe-more:disabled {
+  opacity: 0.6;
+}
+
+// "#ENQ-10008" stays on one line; a line break goes before it.
+.oe-ref {
+  white-space: nowrap;
+}
+
+// "Raise an enquiry" at the top of the enquiries list, styled like the home screen's offer strip.
+.oe-raise {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #fff 0%, #eff6ff 100%);
+  color: inherit;
+  text-decoration: none;
+}
+
+.oe-raise-icon {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 24px;
+}
+
+.oe-raise-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oe-raise-copy strong {
+  color: #0f172a;
+  font-size: var(--bc-fs-md);
+  font-weight: 700;
+}
+
+.oe-raise-copy small {
+  color: #64748b;
+  font-size: var(--bc-fs-xs);
+  line-height: 1.4;
+}

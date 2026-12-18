@@ -1,0 +1,363 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+// 800: big banner titles only, e.g. My Orders.
+@import '@fontsource/plus-jakarta-sans/800.css';
+
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+
+* {
+  box-sizing: border-box;
+}
+
+// ---- Type (sizes and font are the --bc-fs-* and --bc-font tokens in theme/variables.scss) ----
+
+body {
+  font-family: var(--bc-font);
+  font-size: var(--bc-fs-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: inherit;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--bc-fs-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--bc-fs-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--bc-fs-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+// Native controls don't inherit the page font by default.
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+small {
+  font-size: var(--bc-fs-sm);
+}
+
+// Ionic components set their own sizes (17px in iOS mode); bring them onto the same scale.
+ion-title {
+  font-size: var(--bc-fs-lg);
+  font-weight: 700;
+}
+
+ion-header ion-toolbar {
+  --background: #fff;
+  --border-width: 0;
+  --min-height: 64px;
+}
+
+ion-header ion-title {
+  text-align: center;
+}
+
+ion-back-button::part(text) {
+  font-size: var(--bc-fs-md);
+  font-weight: 500;
+}
+
+ion-button {
+  font-size: var(--bc-fs-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-item,
+ion-input,
+ion-textarea,
+ion-select,
+ion-searchbar {
+  font-size: var(--bc-fs-md);
+}
+
+ion-tab-button {
+  font-size: var(--bc-fs-xs);
+  font-weight: 500;
+}
+
+// A label in spaced capitals ("SHOP BY DEPARTMENT").
+.bc-eyebrow {
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.bc-page {
+  --background: #f1f5f9;
+}
+
+.bc-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+  color: #fff;
+  padding: 18px 16px 28px;
+}
+
+.bc-hero h1 {
+  margin: 0;
+}
+
+.bc-hero p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--bc-fs-md);
+}
+
+.bc-hero .bc-eyebrow {
+  margin: 0 0 6px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--bc-fs-xs);
+}
+
+// Company logo on a white plate, so its navy and copper stay visible on colored headers.
+.bc-logo-plate {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+
+.bc-logo-plate img {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+}
+
+.bc-card {
+  background: var(--bc-card);
+  border-radius: var(--bc-radius);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  padding: 14px;
+}
+
+.section-title {
+  font-size: var(--bc-fs-lg);
+  font-weight: 700;
+  color: var(--bc-ink);
+  margin: 8px 0 12px;
+}
+
+.muted {
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-sm);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-Paid,
+.status-Delivered,
+.status-Closed,
+.status-Responded,
+.status-active {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.status-Pending,
+.status-Processing,
+.status-Submitted,
+.status-Under {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-Overdue,
+.status-Cancelled,
+.status-inactive,
+.status-expired {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-Partially,
+.status-Transit,
+.status-Progress,
+.status-Dispatched,
+.status-Confirmed {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.product-card img,
+.product-card .swatch {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.product-card .meta {
+  padding: 10px;
+}
+
+.product-card h3 {
+  font-size: var(--bc-fs-md);
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.price {
+  font-size: var(--bc-fs-md);
+  font-weight: 700;
+  color: var(--bc-ink);
+}
+
+// A big number: outstanding balance, invoice total.
+.bc-amount {
+  font-size: var(--bc-fs-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.mrp {
+  color: var(--bc-muted);
+  text-decoration: line-through;
+  font-size: var(--bc-fs-sm);
+  margin-left: 6px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.quick-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  color: var(--bc-ink);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+}
+
+.quick-card ion-icon {
+  font-size: 22px;
+  color: var(--bc-primary);
+  display: block;
+  margin: 0 auto 6px;
+}
+
+.banner-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 12px;
+}
+
+.banner-row::-webkit-scrollbar {
+  display: none;
+}
+
+.banner {
+  min-width: 86%;
+  scroll-snap-align: start;
+  border-radius: 18px;
+  padding: 22px 18px;
+  color: #fff;
+  background: linear-gradient(120deg, #0f172a, #2563eb);
+}
+
+.banner h2 {
+  margin: 0 0 6px;
+  font-size: var(--bc-fs-xl);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--bc-fs-md);
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+// The Admin Panel's menu and frame are styled in admin-layout.page.ts.
+.admin-main {
+  padding: 16px;
+  background: #f1f5f9;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.form-stack ion-item {
+  margin-bottom: 8px;
+}

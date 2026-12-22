@@ -1,0 +1,126 @@
+// Round tiles of Catalog Categories and Our Brands.
+// Shared by Home and the Admin Panel's preview, so a preview looks the way buyers will see it.
+// Home loads this file before home.page.scss, whose media queries adjust these rules.
+
+// Round card: the icon sits above the name, both centred; the extra bottom padding lifts the name to where the circle is widest.
+.department-card {
+  display: flex;
+  min-width: 0;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 4px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #fff;
+  color: #1e293b;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+.department-card.page-start {
+  scroll-snap-align: start;
+}
+
+.department-card.selected {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.department-art {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.department-art ion-icon {
+  font-size: 19px;
+}
+
+// The name stays on one line inside the circle; a name too long for it ends in "...".
+.department-name {
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ---- Our Brands: the same round tiles as the categories, as links to the catalog. ----
+.brand-card {
+  text-decoration: none;
+}
+
+// A brand's product photo fills the small circle; brands without one show an icon like the categories.
+.brand-photo {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Brand names may take two lines, so the longer ones are read in full.
+.brand-name {
+  display: -webkit-box;
+  max-width: 84px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+// From tablets up there is room for every brand: the circles wrap into rows instead of scrolling sideways
+// (hard with a mouse). The template places each circle for the phone's pages of four, hence !important.
+@media (min-width: 768px) {
+  .brand-section .department-grid {
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fill, 92px);
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .brand-section .department-card {
+    grid-row: auto !important;
+    grid-column: auto !important;
+  }
+}
+
+.tone-blue {
+  background: linear-gradient(145deg, #dbeafe, #bfdbfe);
+  color: #1d4ed8;
+}
+
+.tone-amber {
+  background: linear-gradient(145deg, #fef3c7, #fde68a);
+  color: #b45309;
+}
+
+.tone-indigo {
+  background: linear-gradient(145deg, #e0e7ff, #c7d2fe);
+  color: #4338ca;
+}
+
+.tone-emerald {
+  background: linear-gradient(145deg, #d1fae5, #a7f3d0);
+  color: #047857;
+}
+
+.tone-cyan {
+  background: linear-gradient(145deg, #cffafe, #a5f3fc);
+  color: #0e7490;
+}

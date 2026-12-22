@@ -1,0 +1,225 @@
+// Container tracking: shared by the Containers list and Container Details. White cards on the app's grey page;
+// each group has one colour family (tone) used for its card, chips and notes.
+
+$ink: var(--bc-ink, #0f172a);
+$muted: var(--bc-muted, #64748b);
+$primary: var(--bc-primary, #2563eb);
+$line: #e2e8f0;
+
+:host {
+  --ct-line: #{$line};
+}
+
+// Tones: --tone is the ink (text and icons), --tone-bg the tint behind it.
+.tone-indigo {
+  --tone: #4338ca;
+  --tone-bg: #eef2ff;
+  --tone-edge: #c7d2fe;
+}
+.tone-blue {
+  --tone: #1d4ed8;
+  --tone-bg: #eff6ff;
+  --tone-edge: #bfdbfe;
+}
+.tone-green {
+  --tone: #15803d;
+  --tone-bg: #f0fdf4;
+  --tone-edge: #bbf7d0;
+}
+.tone-red {
+  --tone: #dc2626;
+  --tone-bg: #fef2f2;
+  --tone-edge: #fecaca;
+}
+.tone-amber {
+  --tone: #b45309;
+  --tone-bg: #fffbeb;
+  --tone-edge: #fde68a;
+}
+.tone-teal {
+  --tone: #0f766e;
+  --tone-bg: #f0fdfa;
+  --tone-edge: #99f6e4;
+}
+
+.ct-title {
+  font-weight: 700;
+}
+
+.ct-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 16px 40px;
+}
+
+.ct-intro {
+  margin: 6px 0 16px;
+
+  h1 {
+    margin: 0;
+    color: $ink;
+    font-size: var(--bc-fs-xl, 22px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: $muted;
+    font-size: var(--bc-fs-sm, 13px);
+  }
+}
+
+// A status chip: the group's tone, the stage's icon and name.
+.ct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: var(--bc-fs-xs, 12px);
+  font-weight: 700;
+  white-space: nowrap;
+
+  ion-icon {
+    flex: none;
+    font-size: 14px;
+  }
+}
+
+// A short note beside a date, e.g. "Delayed 3 days".
+.ct-note {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.late {
+  color: #dc2626 !important;
+}
+
+.muted {
+  color: $muted !important;
+  font-weight: 500 !important;
+}
+
+.ct-loading {
+  display: flex;
+  justify-content: center;
+  padding: 64px 0;
+}
+
+.ct-state,
+.ct-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 20px;
+  text-align: center;
+
+  h2,
+  h3 {
+    margin: 4px 0 0;
+    color: $ink;
+    font-size: var(--bc-fs-lg, 18px);
+    font-weight: 800;
+  }
+
+  p {
+    max-width: 380px;
+    margin: 0;
+    color: $muted;
+    font-size: var(--bc-fs-sm, 13px);
+  }
+}
+
+.ct-state {
+  border: 1px solid $line;
+  border-radius: var(--bc-radius, 16px);
+  background: #fff;
+}
+
+.ct-state-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: 26px;
+}
+
+.ct-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: $primary;
+  color: #fff;
+  font: inherit;
+  font-size: var(--bc-fs-sm, 13px);
+  font-weight: 700;
+  cursor: pointer;
+
+  &.secondary {
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: $primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+.ct-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: var(--bc-fs-sm, 13px);
+  font-weight: 600;
+
+  ion-icon {
+    flex: none;
+    font-size: 17px;
+  }
+}
+
+.ct-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ct-number {
+  color: $ink;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}

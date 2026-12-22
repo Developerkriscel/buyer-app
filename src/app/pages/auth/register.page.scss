@@ -1,0 +1,151 @@
+// Registration steps after the Buyer Code. The sheet, fields and buttons come from login.page.scss.
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.sheet-sub {
+  overflow-wrap: anywhere;
+}
+
+.buyer-details {
+  display: grid;
+  gap: 14px 20px;
+  margin: 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: #f1f5f9;
+}
+
+.buyer-details dt {
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+}
+
+.buyer-details dd {
+  margin: 2px 0 0;
+  color: var(--bc-ink);
+  font-size: var(--bc-fs-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 360px) {
+  .buyer-details {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .buyer-details .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.hint {
+  margin: 12px 4px 14px;
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-sm);
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.back-button {
+  height: 50px;
+  border: 1.5px solid var(--bc-primary);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--bc-primary);
+  font: inherit;
+  font-size: var(--bc-fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-button:disabled {
+  opacity: 0.6;
+}
+
+.field.readonly input {
+  color: #475569;
+  text-overflow: ellipsis;
+}
+
+// Room for a long email address on a phone.
+@media (max-width: 479px) {
+  .field.readonly input {
+    font-size: var(--bc-fs-sm);
+  }
+}
+
+.field.readonly .lock {
+  margin-right: 12px;
+  font-size: 16px;
+}
+
+.form-row .expiry {
+  color: var(--bc-muted);
+}
+
+.form-row .expiry.expired {
+  color: #b91c1c;
+}
+
+.link-button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--bc-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  color: var(--bc-muted);
+  cursor: default;
+}
+
+.form-message.success {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.password-rules {
+  display: grid;
+  gap: 6px;
+  margin: 0 4px;
+  padding: 0;
+  list-style: none;
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-sm);
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-rules ion-icon {
+  flex: none;
+  font-size: 17px;
+}
+
+.password-rules li.met {
+  color: #15803d;
+}
+
+.finished {
+  text-align: center;
+}
+
+.finished > ion-icon {
+  margin-bottom: 8px;
+  color: var(--ion-color-success);
+  font-size: 72px;
+}

@@ -1,0 +1,7 @@
+{
+  "name": "buyer-tracker-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

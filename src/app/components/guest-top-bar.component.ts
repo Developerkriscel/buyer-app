@@ -43,8 +43,14 @@ const LINKS: GuestLink[] = [
         display: block;
         height: var(--bc-top-bar-height);
         padding-top: var(--ion-safe-area-top, 0px);
-        border-bottom: 1px solid #dbeafe;
-        background: #eff6ff;
+        border-bottom: 1px solid #bfdbfe;
+        background: linear-gradient(
+          to bottom,
+          #1e3a8a 0,
+          #1e3a8a var(--ion-safe-area-top, 0px),
+          #dbeafe var(--ion-safe-area-top, 0px),
+          #dbeafe 100%
+        );
         color: #0f172a;
       }
       /* Above the bottom bar and the pages while the menu is open. */

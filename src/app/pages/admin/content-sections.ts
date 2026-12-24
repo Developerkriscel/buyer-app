@@ -191,7 +191,7 @@ export const SECTIONS: SectionDef[] = [
       },
       { key: 'title', label: 'Heading', type: 'line', max: 80, when: (d) => d['kind'] === 'text', placeholder: 'e.g. Your Export Partner Since 2005' },
       { key: 'body', label: 'Text', type: 'text', required: true, max: 1200, when: (d) => d['kind'] === 'text', hint: 'Leave an empty line between paragraphs.' },
-      { key: 'imageUrl', label: 'Photo', type: 'image', required: true, when: (d) => d['kind'] === 'image', hint: 'JPEG, PNG or WebP, up to 5 MB.' },
+      { key: 'imageUrl', label: 'Photo (optional)', type: 'image', when: (d) => d['kind'] === 'image', hint: 'Optional. JPEG, PNG or WebP, up to 5 MB.' },
       { key: 'title', label: 'Description of the photo', type: 'line', max: 120, when: (d) => d['kind'] === 'image', hint: 'Read out by screen readers.' },
       { key: 'title', label: 'Highlight', type: 'line', required: true, max: 24, when: (d) => d['kind'] === 'fact', placeholder: 'e.g. Since 2005' },
       { key: 'body', label: 'Small text', type: 'line', max: 40, when: (d) => d['kind'] === 'fact', placeholder: 'e.g. Serving buyers' },

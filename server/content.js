@@ -379,7 +379,7 @@ function registerContentRoutes({ app, db, authRequired, hasPerm, multer, imageKi
           values.title = form.line('title', 'Heading', { max: 80 });
           values.body = form.text('body', 'Text', { required: true, max: 1200 });
         } else if (kind === 'image') {
-          values.image_url = form.image('imageUrl', 'Photo', { required: true });
+          values.image_url = form.image('imageUrl', 'Photo', { required: false });
           values.title = form.line('title', 'Description of the photo', { max: 120 });
         } else if (kind === 'fact') {
           values.title = form.line('title', 'Highlight', { required: true, max: 24 });

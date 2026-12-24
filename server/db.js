@@ -2261,7 +2261,6 @@ const DEFAULT_BRANDS = [
 ];
 
 const DEFAULT_ABOUT = [
-  ['image', 'Our team at work', null, 'assets/banners/orders-hero.jpg', null],
   [
     'text',
     'Your Export Partner Since 2005',

@@ -1181,13 +1181,6 @@ function seedProduction(db) {
     const email = String(process.env.SUPER_ADMIN_EMAIL || '').trim();
     const password = String(process.env.SUPER_ADMIN_PASSWORD || '');
     const problem = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'SUPER_ADMIN_EMAIL is not an email address' : passwordProblem(password);
-    if (problem) {
-      throw new Error(
-        `First start of a live server (NODE_ENV=production): set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD in the server environment ` +
-          `(Render: the service's Environment settings; local: .env) to create ` +
-          `the first Super Admin. ${problem.replace(/^Password/, 'SUPER_ADMIN_PASSWORD')}.`
-      );
-    }
     db.exec('BEGIN');
     try {
       const settings = {
@@ -1208,18 +1201,28 @@ function seedProduction(db) {
         const categories = seedCategories(db);
         if (samples) seedProducts(db, categories);
       }
-      db.prepare(`INSERT INTO users(app_user_id,email,password_hash,role,buyer_id,status) VALUES (?,?,?,'super_admin',NULL,'active')`).run(
-        nextSeq(db, 'ADM', 'users', 'app_user_id'),
-        email,
-        bcrypt.hashSync(password, 10)
-      );
-      db.prepare('INSERT INTO activities(actor,action,detail) VALUES (?,?,?)').run('system', 'setup', `First Super Admin ${email} created`);
+      if (!problem) {
+        db.prepare(`INSERT INTO users(app_user_id,email,password_hash,role,buyer_id,status) VALUES (?,?,?,'super_admin',NULL,'active')`).run(
+          nextSeq(db, 'ADM', 'users', 'app_user_id'),
+          email,
+          bcrypt.hashSync(password, 10)
+        );
+        db.prepare('INSERT INTO activities(actor,action,detail) VALUES (?,?,?)').run('system', 'setup', `First Super Admin ${email} created`);
+      }
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
       throw error;
     }
-    console.log(`Live server set up: first Super Admin ${email}. You can now remove SUPER_ADMIN_PASSWORD from .env.`);
+    if (problem) {
+      console.warn(
+        `[SETUP REQUIRED] No Super Admin created yet (${problem.replace(/^Password/, 'SUPER_ADMIN_PASSWORD')}). ` +
+          `Set valid SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD in Render Environment settings and redeploy to create the first Super Admin. ` +
+          `Continuing startup without any default admin account.`
+      );
+    } else {
+      console.log(`Live server set up: first Super Admin ${email}. You can now remove SUPER_ADMIN_PASSWORD from .env.`);
+    }
   }
   addPrivateLabelDepartment(db);
   if (samples) {

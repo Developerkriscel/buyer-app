@@ -1,6 +1,6 @@
 {
   "name": "buyer-tracker-mobile",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Buyer Connect - Customer mobile application (Angular + Ionic + Capacitor)",
   "scripts": {

@@ -1,8 +1,8 @@
 {
   "name": "KKonnect",
-  "version": "1.0.0",
-  "versionCode": 4,
+  "version": "1.0.1",
+  "versionCode": 5,
   "channel": "production",
-  "buildId": "cfcaeb9f93b3",
-  "builtAt": "2026-12-24T10:51:11.592Z"
+  "buildId": "fa391e08e66f",
+  "builtAt": "2026-12-24T15:08:05.178Z"
 }

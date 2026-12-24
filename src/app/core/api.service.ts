@@ -306,6 +306,14 @@ export interface ContentRunCounts {
   inactive: number;
 }
 
+/** The Privacy Policy or Terms of Use (GET /api/legal/:kind). Each body entry is a paragraph, or a bulleted list. */
+export interface LegalDocument {
+  title: string;
+  updated: string;
+  intro: string;
+  sections: { heading: string; body: (string | string[])[] }[];
+}
+
 export interface ContentSummary {
   categories: { total: number; departments: number; active: number };
   brands: { total: number; active: number };
@@ -508,6 +516,13 @@ export class ApiService {
   }
   removePin() {
     return this.http.delete<{ user: SessionUser }>('/api/auth/pin');
+  }
+  legal(kind: 'privacy' | 'terms') {
+    return this.http.get<LegalDocument>(`/api/legal/${kind}`);
+  }
+  /** Deletes the signed-in buyer's app account (Profile > Delete account). */
+  deleteAccount(password: string) {
+    return this.http.post<{ ok: boolean }>('/api/account/delete', { password });
   }
   adminDashboard() {
     return this.http.get<any>('/api/admin/dashboard');

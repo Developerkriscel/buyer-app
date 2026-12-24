@@ -4,10 +4,10 @@ import { timeout } from 'rxjs';
 import { localBackend } from './local-backend';
 
 /**
- * Where the Android app reaches the Buyer Connect API, in the online build (npm run cap:sync:online).
- * The browser build keeps relative URLs and uses the dev proxy (proxy.conf.json) instead.
- * The offline build (npm run apk) runs the API inside the app and does not use this.
- * Change this and rebuild the APK when the server address changes.
+ * Where the Android app reaches the Buyer Connect API, in the online build (npm run cap:sync:online): the live
+ * server, over https only (the app does not allow plain http). The browser build keeps relative URLs and uses the
+ * dev proxy (proxy.conf.json) instead. The offline build (npm run apk) runs the API inside the app and does not use this.
+ * Change this and rebuild the app when the server address changes.
  */
 export const NATIVE_API_BASE_URL = 'https://buyer-connect-api.onrender.com';
 

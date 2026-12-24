@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonSpinner, NavController } from '@ionic/angular';
@@ -26,7 +26,11 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
             <path d="M150 4C112 18 96 52 116 74c18 20 46 6 38-16-9-24-52-20-72 8-24 34-6 78-44 104" />
           </svg>
           <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
-          <h1>Log in to stay <em>on top of</em> your orders</h1>
+          @if (adminMode()) {
+            <h1>Log in to <em>manage</em> the KKonnect app.</h1>
+          } @else {
+            <h1>Log in to stay <em>on top of</em> your orders</h1>
+          }
 
           <div class="hero-art" aria-hidden="true">
             <span class="art-orbit orbit-one"></span>
@@ -41,8 +45,13 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
 
         <main class="login-sheet">
           <div class="sheet-inner">
-            <h2>Login</h2>
-            <p class="sheet-sub">New to KKonnect? <a routerLink="/welcome">Create account</a></p>
+            @if (adminMode()) {
+              <h2>Admin Login</h2>
+              <p class="sheet-sub">For Krishna Overseas staff, with your work email.</p>
+            } @else {
+              <h2>Login</h2>
+              <p class="sheet-sub">New to KKonnect? <a routerLink="/welcome">Create account</a></p>
+            }
 
             <form (ngSubmit)="submit()">
               <label class="field">
@@ -53,13 +62,13 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
                   autocomplete="username"
                   autocapitalize="off"
                   spellcheck="false"
-                  placeholder="Buyer ID or email"
-                  aria-label="Buyer ID or email"
+                  [placeholder]="adminMode() ? 'Email' : 'Buyer ID or email'"
+                  [attr.aria-label]="adminMode() ? 'Email' : 'Buyer ID or email'"
                   [(ngModel)]="identifier"
                 />
               </label>
 
-              @if (usePin()) {
+              @if (usePin() && !adminMode()) {
                 <label class="field">
                   <ion-icon name="keypad-outline" />
                   <input
@@ -119,18 +128,30 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
                   <ion-icon name="finger-print-outline" /> Login with fingerprint
                 </button>
               }
-              <button type="button" class="method-switch" (click)="switchMethod()">
-                {{ usePin() ? 'Login with password instead' : 'Login with PIN instead' }}
-              </button>
+              <!-- Admin Login is with the password only: staff have no Security PIN or fingerprint sign-in. -->
+              @if (!adminMode()) {
+                <button type="button" class="method-switch" (click)="switchMethod()">
+                  {{ usePin() ? 'Login with password instead' : 'Login with PIN instead' }}
+                </button>
+              }
             </form>
 
-            <div class="divider"><span>First time here?</span></div>
-            <a class="secondary-button" routerLink="/welcome">Register with Buyer Code</a>
-            <button type="button" class="guest-button" (click)="continueAsGuest()">
-              <span class="guest-icon" aria-hidden="true"><ion-icon name="person-outline" /></span>
-              <span class="guest-copy"><strong>Continue as Guest</strong><span>Browse the catalog without an account</span></span>
-              <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
-            </button>
+            @if (adminMode()) {
+              <button type="button" class="method-switch buyer-switch" (click)="showBuyerLogin()">Buyer? Log in with your Buyer ID</button>
+            } @else {
+              <div class="divider"><span>First time here?</span></div>
+              <a class="secondary-button" routerLink="/welcome">Register with Buyer Code</a>
+              <button type="button" class="guest-button" (click)="continueAsGuest()">
+                <span class="guest-icon" aria-hidden="true"><ion-icon name="person-outline" /></span>
+                <span class="guest-copy"><strong>Continue as Guest</strong><span>Browse the catalog without an account</span></span>
+                <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
+              </button>
+              <button type="button" class="guest-button admin-entry" (click)="showAdminLogin()">
+                <span class="guest-icon" aria-hidden="true"><ion-icon name="shield-checkmark-outline" /></span>
+                <span class="guest-copy"><strong>Admin Login</strong><span>For Krishna Overseas staff</span></span>
+                <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
+              </button>
+            }
             <div style="margin-top:14px">
               <app-update-button variant="pill" />
             </div>
@@ -149,7 +170,11 @@ export class LoginPage {
   private remembered = localStorage.getItem(REMEMBERED_ID_KEY) || '';
   // ?id= comes from the Welcome screen when an already activated Buyer Code is entered there.
   private givenId = inject(ActivatedRoute).snapshot.queryParamMap.get('id');
-  identifier = this.givenId || this.remembered;
+  private content = viewChild(IonContent);
+  /** Admin Login (staff, with their email) instead of the buyers' login: AuthService.loginAs. */
+  adminMode = computed(() => this.auth.loginAs() === 'admin');
+  // Admin Login asks for an email, so a remembered Buyer ID is left out there.
+  identifier = this.givenId || (this.adminMode() && !this.remembered.includes('@') ? '' : this.remembered);
   password = '';
   pin = '';
   remember = !!this.remembered;
@@ -159,7 +184,12 @@ export class LoginPage {
   busy = signal(false);
   error = signal('');
   showPassword = signal(false);
-  fingerprintOn = computed(() => !!this.fingerprint.record() && this.fingerprint.support() === 'ready');
+  fingerprintOn = computed(() => !this.adminMode() && !!this.fingerprint.record() && this.fingerprint.support() === 'ready');
+
+  constructor() {
+    // Opened from Welcome with a Buyer Code that is already registered: that is a buyer.
+    if (this.givenId) this.auth.setLoginAs('buyer');
+  }
 
   /** Asks for the fingerprint as the screen opens, unless it was opened to sign in to a given account. */
   async ionViewDidEnter() {
@@ -185,6 +215,21 @@ export class LoginPage {
     void this.nav.navigateRoot('/guest/login');
   }
 
+  /** Admin Login: the same screen, for staff with their email and password. */
+  showAdminLogin() {
+    this.auth.setLoginAs('admin');
+    if (!this.identifier.includes('@')) this.identifier = '';
+    this.error.set('');
+    void this.content()?.scrollToTop(300);
+  }
+
+  showBuyerLogin() {
+    this.auth.setLoginAs('buyer');
+    if (!this.identifier) this.identifier = this.remembered;
+    this.error.set('');
+    void this.content()?.scrollToTop(300);
+  }
+
   switchMethod() {
     this.usePin.set(!this.usePin());
     this.error.set('');
@@ -192,9 +237,15 @@ export class LoginPage {
 
   async submit() {
     const identifier = this.identifier.trim();
-    const withPin = this.usePin();
+    const withPin = this.usePin() && !this.adminMode();
     if (!identifier || (withPin ? !this.pin : !this.password)) {
-      this.error.set(withPin ? 'Enter your Buyer ID or email, and your PIN.' : 'Enter your Buyer ID or email, and your password.');
+      this.error.set(
+        withPin
+          ? 'Enter your Buyer ID or email, and your PIN.'
+          : this.adminMode()
+            ? 'Enter your email and password.'
+            : 'Enter your Buyer ID or email, and your password.'
+      );
       return;
     }
     if (withPin && !/^\d{4}$/.test(this.pin)) {

@@ -8,9 +8,7 @@ const config: CapacitorConfig = {
     androidScheme: 'https'
   },
   android: {
-    // The test API runs over plain http on the local network (see core/api-base.interceptor.ts).
-    // Remove this once the API is served over https.
-    allowMixedContent: true
+    allowMixedContent: false
   },
   plugins: {
     SplashScreen: {

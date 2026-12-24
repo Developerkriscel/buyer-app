@@ -9,10 +9,10 @@ import { localBackend } from './local-backend';
  * The offline build (npm run apk) runs the API inside the app and does not use this.
  * Change this and rebuild the APK when the server address changes.
  */
-export const NATIVE_API_BASE_URL = 'http://192.168.100.189:3000';
+export const NATIVE_API_BASE_URL = 'https://buyer-connect-api.onrender.com';
 
-/** Give up on an API call that gets no answer, so the screen can say the server is unreachable. */
-const API_TIMEOUT_MS = 20000;
+/** Give up on an API call that gets no answer (45s allows Render free-tier instances time to wake up). */
+const API_TIMEOUT_MS = 45000;
 /** Uploads (photos with an enquiry) take longer on a slow connection. */
 const UPLOAD_TIMEOUT_MS = 120000;
 

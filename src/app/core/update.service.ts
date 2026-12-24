@@ -611,8 +611,8 @@ export class UpdateService {
       const verified = await AppUpdater.downloadAndVerifyApk({
         url: downloadUrl,
         sha256: release.sha256 || '',
-        fileName: release.packageName || `BuyerConnect-${release.version}.apk`,
-        allowInsecureLocal: true
+        fileName: release.packageName || `KKonnect-${release.version}.apk`,
+        allowInsecureLocal: false
       });
 
       this.downloadPercent.set(100);

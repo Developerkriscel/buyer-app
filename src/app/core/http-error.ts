@@ -14,6 +14,6 @@ export function apiErrorMessage(error: unknown, fallback: string) {
 
 function unreachableMessage() {
   return Capacitor.isNativePlatform()
-    ? `Can't reach the server at ${NATIVE_API_BASE_URL}. Check that this phone is on the same Wi-Fi as the server and that the API is running.`
+    ? `Can't reach the server at ${NATIVE_API_BASE_URL}. Check your internet connection — if the server was idle, wait a moment and try again.`
     : "Can't reach the server. Check that the API is running.";
 }

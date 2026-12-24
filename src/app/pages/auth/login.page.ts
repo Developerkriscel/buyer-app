@@ -26,7 +26,7 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
             <path d="M150 4C112 18 96 52 116 74c18 20 46 6 38-16-9-24-52-20-72 8-24 34-6 78-44 104" />
           </svg>
           <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
-          <h1>Log in to stay <em>on top of</em> your orders and invoices.</h1>
+          <h1>Log in to stay <em>on top of</em> your orders</h1>
 
           <div class="hero-art" aria-hidden="true">
             <span class="art-orbit orbit-one"></span>

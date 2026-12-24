@@ -26,6 +26,7 @@ const { mailConfigured, sendMail } = require('./mail');
 const { streamInvoicePdf, streamReceiptPdf } = require('./pdf');
 const containerTracking = require('./containers');
 const { registerContentRoutes, VISIBLE_CATEGORIES, VISIBLE_PRODUCT, PRODUCT_BRAND_NAME, runStatus } = require('./content');
+const { registerUpdateRoutes } = require('./updates');
 
 const db = getDb();
 const app = express();
@@ -289,7 +290,7 @@ function describeDevice(userAgent) {
   else if (/Linux/.test(ua)) os = 'Linux PC';
   // Android's WebView marks itself "wv": that is the Buyer Connect app, not a browser.
   const client = /;\s*wv\)/.test(ua)
-    ? 'Buyer Connect app'
+    ? 'KKonnect app'
     : /Edg\//.test(ua)
       ? 'Edge'
       : /OPR\//.test(ua)
@@ -439,8 +440,8 @@ async function sendOtp(email, purpose, buyerId) {
     try {
       await sendMail(
         email,
-        'Your Buyer Connect verification code',
-        `Your Buyer Connect verification code is ${code}.\n\n` +
+        'Your KKonnect verification code',
+        `Your KKonnect verification code is ${code}.\n\n` +
           `It expires in ${cfg.validityMinutes} minutes. Never share it with anyone. If you did not ask for it, ignore this email.`
       );
     } catch (error) {
@@ -528,12 +529,12 @@ function mapInvoice(row) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, name: getSetting(db, 'appName', 'Buyer Connect') });
+  res.json({ ok: true, name: getSetting(db, 'appName', 'KKonnect') });
 });
 
 app.get('/api/settings/public', (_req, res) => {
   res.json({
-    appName: getSetting(db, 'appName', 'Buyer Connect'),
+    appName: getSetting(db, 'appName', 'KKonnect'),
     supportEmail: getSetting(db, 'supportEmail', ''),
     supportPhone: getSetting(db, 'supportPhone', ''),
     escalation: escalationContact(),
@@ -782,7 +783,7 @@ app.post('/api/auth/register', (req, res) => {
     notify({
       buyerId: buyer.id,
       userId: db.prepare('SELECT id FROM users WHERE buyer_id = ?').get(buyer.id).id,
-      title: 'Welcome to Buyer Connect',
+      title: 'Welcome to KKonnect',
       body: 'Your account is active. Explore invoices, orders, and exclusive offers.',
       type: 'system'
     });
@@ -1923,7 +1924,7 @@ async function emailEscalation({ ticket, reason, salesPerson, details, buyerId, 
     const text = [
       `${contact.name},`,
       '',
-      'A buyer has escalated a problem with their sales person in Buyer Connect.',
+      'A buyer has escalated a problem with their sales person in KKonnect.',
       '',
       `Ticket:        ${ticket}`,
       `Buyer:         ${oneLine(buyer.name)}, ${oneLine(buyer.company)} (${oneLine(buyer.buyer_code)})`,
@@ -2865,6 +2866,144 @@ app.get('/api/admin/reports/:type', authRequired(db), requirePerm('reports'), (r
   res.json({ items });
 });
 
+// ── Guest user registration & login (public) ──────────────────────────────────
+
+app.post('/api/public/guest/register', (req, res) => {
+  const { full_name, email, mobile, company } = req.body || {};
+  if (!full_name || !email || !mobile || !company) {
+    return res.status(400).json({ error: 'All fields are required: full_name, email, mobile, company' });
+  }
+  const trimmed = {
+    full_name: full_name.trim(),
+    email: email.trim().toLowerCase(),
+    mobile: mobile.trim(),
+    company: company.trim()
+  };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed.email)) {
+    return res.status(400).json({ error: 'Invalid email address' });
+  }
+  if (!/^\+?[\d\s\-()]{7,20}$/.test(trimmed.mobile)) {
+    return res.status(400).json({ error: 'Invalid mobile number' });
+  }
+
+  const existingByEmail = db.prepare('SELECT id, mobile FROM guest_users WHERE email = ?').get(trimmed.email);
+  const existingByMobile = db.prepare('SELECT id, email FROM guest_users WHERE mobile = ?').get(trimmed.mobile);
+  if (existingByEmail || existingByMobile) {
+    return res.status(409).json({ error: 'An account with this email or mobile number already exists. Please log in instead.' });
+  }
+
+  const guest_id = 'G-' + crypto.randomUUID().slice(0, 8).toUpperCase();
+  db.prepare(
+    `INSERT INTO guest_users (guest_id, full_name, email, mobile, company) VALUES (?, ?, ?, ?, ?)`
+  ).run(guest_id, trimmed.full_name, trimmed.email, trimmed.mobile, trimmed.company);
+
+  const guest = db.prepare('SELECT * FROM guest_users WHERE guest_id = ?').get(guest_id);
+  const jwt = require('jsonwebtoken');
+  const token = jwt.sign(
+    { guestId: guest.id, guestUuid: guest.guest_id, role: 'guest', email: guest.email },
+    serverSecret(),
+    { expiresIn: `${TOKEN_HOURS}h` }
+  );
+  res.json({
+    token,
+    guest: { id: guest.id, guest_id: guest.guest_id, full_name: guest.full_name, email: guest.email, mobile: guest.mobile, company: guest.company }
+  });
+});
+
+app.post('/api/public/guest/login', (req, res) => {
+  const { identifier } = req.body || {};
+  if (!identifier || !identifier.trim()) {
+    return res.status(400).json({ error: 'Please provide your email or mobile number' });
+  }
+  const val = identifier.trim().toLowerCase();
+  const guest = db.prepare('SELECT * FROM guest_users WHERE LOWER(email) = ? OR mobile = ?').get(val, identifier.trim());
+  if (!guest) {
+    return res.status(404).json({ error: 'No guest account found. Please register first.' });
+  }
+  if (guest.status !== 'active') {
+    return res.status(403).json({ error: 'Your account has been deactivated. Please contact support.' });
+  }
+  db.prepare(`UPDATE guest_users SET last_login_at = datetime('now') WHERE id = ?`).run(guest.id);
+
+  const jwt = require('jsonwebtoken');
+  const token = jwt.sign(
+    { guestId: guest.id, guestUuid: guest.guest_id, role: 'guest', email: guest.email },
+    serverSecret(),
+    { expiresIn: `${TOKEN_HOURS}h` }
+  );
+  res.json({
+    token,
+    guest: { id: guest.id, guest_id: guest.guest_id, full_name: guest.full_name, email: guest.email, mobile: guest.mobile, company: guest.company }
+  });
+});
+
+// ── Admin guest-user management ────────────────────────────────────────────────
+
+app.get('/api/admin/guest-users', authRequired(db), requirePerm('buyers'), (req, res) => {
+  const { q, status } = req.query;
+  let sql = 'SELECT * FROM guest_users WHERE 1=1';
+  const params = [];
+  if (status) { sql += ' AND status = ?'; params.push(status); }
+  if (q) {
+    sql += ' AND (full_name LIKE ? OR email LIKE ? OR mobile LIKE ? OR company LIKE ? OR guest_id LIKE ?)';
+    const like = `%${q}%`;
+    params.push(like, like, like, like, like);
+  }
+  sql += ' ORDER BY id DESC';
+  res.json({ items: db.prepare(sql).all(...params) });
+});
+
+app.get('/api/admin/guest-users/:id', authRequired(db), requirePerm('buyers'), (req, res) => {
+  const guest = db.prepare('SELECT * FROM guest_users WHERE id = ?').get(req.params.id);
+  if (!guest) return res.status(404).json({ error: 'Guest not found' });
+  res.json(guest);
+});
+
+app.patch('/api/admin/guest-users/:id', authRequired(db), requirePerm('buyers'), (req, res) => {
+  const guest = db.prepare('SELECT * FROM guest_users WHERE id = ?').get(req.params.id);
+  if (!guest) return res.status(404).json({ error: 'Guest not found' });
+
+  const allowed = ['full_name', 'email', 'mobile', 'company', 'status'];
+  const updates = [];
+  const vals = [];
+  for (const key of allowed) {
+    if (req.body[key] !== undefined) {
+      let v = req.body[key];
+      if (key === 'email') {
+        v = v.trim().toLowerCase();
+        const dup = db.prepare('SELECT id FROM guest_users WHERE email = ? AND id != ?').get(v, guest.id);
+        if (dup) return res.status(409).json({ error: 'Email already in use by another guest' });
+      }
+      if (key === 'mobile') {
+        v = v.trim();
+        const dup = db.prepare('SELECT id FROM guest_users WHERE mobile = ? AND id != ?').get(v, guest.id);
+        if (dup) return res.status(409).json({ error: 'Mobile already in use by another guest' });
+      }
+      updates.push(`${key} = ?`);
+      vals.push(v);
+    }
+  }
+  if (!updates.length) return res.status(400).json({ error: 'No fields to update' });
+  vals.push(guest.id);
+  db.prepare(`UPDATE guest_users SET ${updates.join(', ')} WHERE id = ?`).run(...vals);
+  res.json(db.prepare('SELECT * FROM guest_users WHERE id = ?').get(guest.id));
+});
+
+app.delete('/api/admin/guest-users/:id', authRequired(db), requirePerm('buyers'), (req, res) => {
+  const guest = db.prepare('SELECT * FROM guest_users WHERE id = ?').get(req.params.id);
+  if (!guest) return res.status(404).json({ error: 'Guest not found' });
+  db.prepare('DELETE FROM guest_users WHERE id = ?').run(guest.id);
+  res.json({ ok: true });
+});
+
+registerUpdateRoutes(app, db, {
+  authRequired,
+  requirePerm,
+  logActivity,
+  uploadDir,
+  dataDir: require('./db').dataDir
+});
+
 app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Request failed' });
 });
@@ -2875,5 +3014,5 @@ if (process.argv.includes('--seed-only')) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Buyer Connect API http://127.0.0.1:${PORT}`);
+  console.log(`KKonnect API http://127.0.0.1:${PORT}`);
 });

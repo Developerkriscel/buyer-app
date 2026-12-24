@@ -1,6 +1,6 @@
 {
   "name": "buyer-tracker-mobile",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Buyer Connect - Customer mobile application (Angular + Ionic + Capacitor)",
   "scripts": {
@@ -9,8 +9,10 @@
     "start:all": "concurrently -n api,app -c cyan,magenta \"npm run start:api\" \"npm run start\"",
     "start:api:watch": "node --watch server/index.js",
     "start:offline": "npm run build:offline-api && ng serve --configuration offline",
-    "build": "ng build",
-    "build:prod": "ng build --configuration production",
+    "build": "node scripts/sync-version.mjs && ng build",
+    "build:prod": "node scripts/sync-version.mjs && ng build --configuration production",
+    "version:sync": "node scripts/sync-version.mjs",
+    "release:publish": "node scripts/publish-release.mjs",
     "build:offline-api": "node scripts/build-offline-api.mjs",
     "build:offline": "npm run build:offline-api && ng build --configuration production,offline",
     "test": "ng test --watch=false",

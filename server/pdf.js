@@ -14,7 +14,7 @@ function streamInvoicePdf(res, invoice, buyer, items, payments) {
   res.setHeader('Content-Disposition', `attachment; filename="${invoice.invoice_number}.pdf"`);
   doc.pipe(res);
 
-  doc.fillColor('#FF3F6C').fontSize(22).text('Buyer Connect', { continued: false });
+  doc.fillColor('#FF3F6C').fontSize(22).text('KKonnect', { continued: false });
   doc.fillColor('#111').fontSize(11).text('Invoice', { align: 'right' });
   doc.moveDown();
   doc.fontSize(10).fillColor('#444');

@@ -8,6 +8,8 @@ import { ContentLinkDirective } from '../../components/content/content-link.dire
 import { OfferCardComponent } from '../../components/content/offer-card.component';
 import { ApiService, type HomeContent, type PublicBrand } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { UpdateService } from '../../core/update.service';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 import { categoryIcon } from '../../core/category-icons';
 import { parseApiDate } from '../../core/format';
 import { mediaUrl } from '../../core/media-url';
@@ -112,7 +114,8 @@ const CAMPAIGN_KINDS: Record<string, string> = {
     AboutContentComponent,
     ContentLinkDirective,
     OfferCardComponent,
-    FilterTabsComponent
+    FilterTabsComponent,
+    UpdateButtonComponent
   ],
   // The tiles, promotion card and product card are shared with the Admin Panel's preview; home.page.scss comes last.
   styleUrls: ['./home-tiles.scss', './home-promo.scss', './home-product.scss', './home.page.scss'],
@@ -120,8 +123,8 @@ const CAMPAIGN_KINDS: Record<string, string> = {
     <ion-menu class="buyer-menu" menuId="buyer-menu" contentId="home-menu-content" side="start">
       <div class="drawer-header">
         <div class="drawer-brand">
-          <img class="drawer-logo" src="assets/brand/krishna-overseas-logo.png" alt="Krishna Overseas Inc." />
-          <small>Buyer Connect · Shopping for your business</small>
+          <img class="drawer-logo" src="assets/brand/kkonnect-logo.png" alt="KKonnect" />
+          <small>KKonnect · Shopping for your business</small>
         </div>
         <div class="drawer-buyer">
           <span class="buyer-avatar">{{ buyerInitials }}</span>
@@ -180,6 +183,11 @@ const CAMPAIGN_KINDS: Record<string, string> = {
         </header>
 
         <main class="home-content">
+          @if (updates.hasUpdateBadge()) {
+            <div style="margin-bottom:12px">
+              <app-update-button variant="card" />
+            </div>
+          }
           @if (error()) {
             <p class="load-error">{{ error() }}</p>
           }
@@ -443,6 +451,7 @@ export class HomePage {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private menuController = inject(MenuController);
+  updates = inject(UpdateService);
 
   /** Quick Access cards, in order. Every icon is registered in app.component.ts. */
   readonly quickLinks = [

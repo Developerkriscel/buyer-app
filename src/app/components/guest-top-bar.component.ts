@@ -161,8 +161,8 @@ const LINKS: GuestLink[] = [
       }
       .drawer-head img {
         display: block;
-        width: auto;
-        height: 38px;
+        width: 86px;
+        height: auto;
       }
       .drawer-close {
         display: grid;
@@ -339,9 +339,6 @@ const LINKS: GuestLink[] = [
       >
         <ion-icon name="menu-outline" aria-hidden="true" />
       </button>
-      <a class="brand" routerLink="/guest/home" aria-label="Home">
-        <img src="assets/brand/krishna-overseas-mark.png" alt="Krishna Overseas Inc." />
-      </a>
       <span class="guest-chip"><ion-icon name="person-circle-outline" aria-hidden="true" />Guest</span>
       <nav class="inline-nav" aria-label="Main">
         @for (link of barLinks; track link.path) {
@@ -364,7 +361,7 @@ const LINKS: GuestLink[] = [
         (keydown.tab)="keepFocus($any($event))"
       >
         <div class="drawer-head">
-          <img src="assets/brand/krishna-overseas-mark.png" alt="Krishna Overseas Inc." />
+          <img src="assets/brand/kkonnect-mark.png" alt="KKonnect" />
           <button type="button" class="drawer-close" aria-label="Close menu" (click)="hide()">
             <ion-icon name="close-outline" aria-hidden="true" />
           </button>

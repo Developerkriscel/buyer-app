@@ -4,19 +4,33 @@ import { IonIcon } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, type ContentRunCounts, type ContentSummary } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 import { SECTIONS, type SectionDef } from './content-sections';
 
 /** The Admin Panel's dashboard: buyers and orders, and an overview of each content section with a way in. */
 @Component({
   selector: 'app-admin-home',
   standalone: true,
-  imports: [RouterLink, IonIcon],
+  imports: [RouterLink, IonIcon, UpdateButtonComponent],
   template: `
     <h1 class="ah-title">Dashboard</h1>
     <p class="muted ah-signed">Signed in as {{ auth.user()?.email }} ({{ auth.user()?.role }})</p>
     <div class="stat-grid">
       <div class="bc-card"><strong>{{ dash()?.stats?.totalBuyers ?? '—' }}</strong><div class="muted">Buyers</div></div>
       <div class="bc-card"><strong>{{ dash()?.stats?.totalOrders ?? '—' }}</strong><div class="muted">Orders</div></div>
+    </div>
+    <div style="margin-top:14px;display:grid;gap:10px">
+      <app-update-button variant="card" />
+      @if (canManageReleases()) {
+        <a class="ah-card" routerLink="/admin/releases" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">
+          <span class="ah-icon" aria-hidden="true"><ion-icon name="cloud-download-outline" /></span>
+          <span class="ah-copy">
+            <strong>App Releases &amp; Updates</strong>
+            <small>Publish signed releases, manage mandatory updates, and view rollout history</small>
+          </span>
+          <span class="ah-manage" style="grid-column:auto;margin:0">Manage <ion-icon name="chevron-forward-outline" aria-hidden="true" /></span>
+        </a>
+      }
     </div>
     @if (error()) {
       <p class="muted">{{ error() }}</p>
@@ -171,6 +185,10 @@ export class AdminHomePage {
     const summary = this.summary();
     if (!summary) return [];
     return SECTIONS.filter((s) => summary.allowed[s.key]).map((section) => ({ section, count: this.countText(section, summary) }));
+  });
+  canManageReleases = computed(() => {
+    const perms = this.auth.user()?.permissions || [];
+    return perms.includes('*') || perms.includes('releases');
   });
 
   constructor() {

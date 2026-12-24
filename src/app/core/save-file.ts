@@ -4,7 +4,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
 /** The folder in the phone's Documents where downloaded files go. */
-const DOCUMENTS_FOLDER = 'Buyer Connect';
+const DOCUMENTS_FOLDER = 'KKonnect';
 
 export type SaveResult =
   /** Browser: the download started. */

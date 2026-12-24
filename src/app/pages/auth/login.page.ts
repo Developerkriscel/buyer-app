@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonSpinner, NavController } from '@ionic/angular';
 import { PoweredByComponent } from '../../components/powered-by.component';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 import { AuthService } from '../../core/auth.service';
 import { FingerprintError, FingerprintService } from '../../core/fingerprint.service';
 import { apiErrorMessage } from '../../core/http-error';
@@ -15,7 +16,7 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner, PoweredByComponent],
+  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner, PoweredByComponent, UpdateButtonComponent],
   styleUrl: './login.page.scss',
   template: `
     <ion-content class="login-page">
@@ -24,7 +25,7 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
           <svg class="hero-swirl" viewBox="0 0 160 200" aria-hidden="true">
             <path d="M150 4C112 18 96 52 116 74c18 20 46 6 38-16-9-24-52-20-72 8-24 34-6 78-44 104" />
           </svg>
-          <span class="bc-logo-plate hero-brand"><img src="assets/brand/krishna-overseas-logo.png" alt="Krishna Overseas Inc." /></span>
+          <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
           <h1>Log in to stay <em>on top of</em> your orders and invoices.</h1>
 
           <div class="hero-art" aria-hidden="true">
@@ -41,7 +42,7 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
         <main class="login-sheet">
           <div class="sheet-inner">
             <h2>Login</h2>
-            <p class="sheet-sub">New to Buyer Connect? <a routerLink="/welcome">Create account</a></p>
+            <p class="sheet-sub">New to KKonnect? <a routerLink="/welcome">Create account</a></p>
 
             <form (ngSubmit)="submit()">
               <label class="field">
@@ -130,6 +131,9 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
               <span class="guest-copy"><strong>Continue as Guest</strong><span>Browse the catalog without an account</span></span>
               <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
             </button>
+            <div style="margin-top:14px">
+              <app-update-button variant="pill" />
+            </div>
           </div>
           <app-powered-by class="sheet-footer" />
         </main>
@@ -177,10 +181,8 @@ export class LoginPage {
     }
   }
 
-  /** Browse the catalog and company pages without an account. */
   continueAsGuest() {
-    this.auth.startGuest();
-    void this.nav.navigateRoot('/guest/home');
+    void this.nav.navigateRoot('/guest/login');
   }
 
   switchMethod() {

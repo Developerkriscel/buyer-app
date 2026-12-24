@@ -6,7 +6,9 @@ import { filter, map } from 'rxjs';
 import { BottomNavComponent, type NavItem } from './components/bottom-nav.component';
 import { GuestTopBarComponent } from './components/guest-top-bar.component';
 import { TopBarComponent } from './components/top-bar.component';
+import { UpdateModalComponent } from './components/update-modal.component';
 import { AuthService } from './core/auth.service';
+import { UpdateService } from './core/update.service';
 import { addIcons } from 'ionicons';
 import {
   homeOutline,
@@ -112,7 +114,15 @@ import {
   keypadOutline,
   statsChartOutline,
   logInOutline,
-  informationCircle
+  informationCircle,
+  arrowUpCircleOutline,
+  cloudDownloadOutline,
+  warningOutline,
+  checkmarkCircle,
+  openOutline,
+  rocketOutline,
+  refreshOutline,
+  arrowUndoOutline
 } from 'ionicons/icons';
 
 /** Pages without the top and bottom bars. */
@@ -130,7 +140,7 @@ const GUEST_NAV: NavItem[] = [
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, TopBarComponent, GuestTopBarComponent, BottomNavComponent],
+  imports: [IonApp, IonRouterOutlet, TopBarComponent, GuestTopBarComponent, BottomNavComponent, UpdateModalComponent],
   styles: [
     `
       ion-app {
@@ -171,12 +181,14 @@ const GUEST_NAV: NavItem[] = [
       } @else if (showGuestChrome()) {
         <app-bottom-nav class="guest-nav" [items]="guestNav" />
       }
+      <app-update-modal />
     </ion-app>
   `
 })
 export class AppComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private updates = inject(UpdateService);
   private url = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -187,7 +199,7 @@ export class AppComponent {
   /** Every signed-in buyer page has the top and bottom bars; sign-in pages and the staff area do not. */
   showChrome = computed(() => this.auth.isBuyer() && !NO_CHROME.some((prefix) => this.url().startsWith(prefix)));
   /** Guest pages (Continue as Guest) have their own top bar, with Login as Buyer, and bottom bar. */
-  showGuestChrome = computed(() => !this.auth.token() && this.url().startsWith('/guest'));
+  showGuestChrome = computed(() => !this.auth.token() && this.url().startsWith('/guest') && !this.url().startsWith('/guest/register') && !this.url().startsWith('/guest/login'));
   readonly guestNav = GUEST_NAV;
 
   constructor() {
@@ -295,7 +307,16 @@ export class AppComponent {
       keypadOutline,
       statsChartOutline,
       logInOutline,
-      informationCircle
+      informationCircle,
+      arrowUpCircleOutline,
+      cloudDownloadOutline,
+      warningOutline,
+      checkmarkCircle,
+      openOutline,
+      rocketOutline,
+      refreshOutline,
+      arrowUndoOutline
     });
+    void this.updates.initialize();
   }
 }

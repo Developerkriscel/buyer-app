@@ -143,7 +143,7 @@ export class FingerprintService {
     try {
       const stored = await NativeBiometric.getSecureCredentials({
         server: STORE_NAME,
-        title: 'Sign in to Buyer Connect',
+        title: 'Sign in to KKonnect',
         subtitle: this.recordSig()?.name,
         negativeButtonText: 'Use password or PIN',
         maxAttempts: MAX_ATTEMPTS

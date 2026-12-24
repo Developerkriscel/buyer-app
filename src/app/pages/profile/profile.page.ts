@@ -5,6 +5,7 @@ import { addIcons } from 'ionicons';
 import { camera, cameraOutline, imagesOutline, trashOutline } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 import { PoweredByComponent } from '../../components/powered-by.component';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 import { ApiService } from '../../core/api.service';
 import { APP_VERSION } from '../../core/app-info';
 import { AuthService } from '../../core/auth.service';
@@ -26,7 +27,7 @@ const ROLE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterLink, IonContent, IonIcon, IonSpinner, PoweredByComponent],
+  imports: [RouterLink, IonContent, IonIcon, IonSpinner, PoweredByComponent, UpdateButtonComponent],
   styleUrls: ['./profile-shared.scss'],
   styles: `
     .profile-top {
@@ -511,6 +512,10 @@ const ROLE_LABELS: Record<string, string> = {
             <span class="pf-value">{{ dataSource() }}</span>
           </div>
         </section>
+
+        <div style="margin-top:12px">
+          <app-update-button variant="card" />
+        </div>
 
         <button type="button" class="pf-button danger logout" (click)="auth.logout()">
           <ion-icon name="log-out-outline" />Log out

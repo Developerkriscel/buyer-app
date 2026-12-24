@@ -40,6 +40,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Allows Buyer Connect to launch the system package installer for verified in-app APK updates. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Saving invoice PDFs to Documents/Buyer Connect (core/save-file.ts). Android 11 and newer
          need no permission for files the app creates; Android 10 and older ask once. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />

@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, NavController } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 
 /** What a buyer account adds; each is a buyer-only page. */
 const BUYER_FEATURES = [
@@ -21,7 +22,7 @@ const LINKS = [
 @Component({
   selector: 'app-guest-profile',
   standalone: true,
-  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonIcon],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonIcon, UpdateButtonComponent],
   styleUrls: ['./guest.scss'],
   styles: [
     `
@@ -164,10 +165,24 @@ const LINKS = [
         <section class="identity" aria-label="Your profile">
           <span class="avatar" aria-hidden="true"><ion-icon name="person-outline" /></span>
           <div>
-            <h2>Guest</h2>
-            <p>You are browsing as a Guest.</p>
+            @if (guestUser()) {
+              <h2>{{ guestUser()!.full_name }}</h2>
+              <p>{{ guestUser()!.email }}</p>
+            } @else {
+              <h2>Guest</h2>
+              <p>You are browsing as a Guest.</p>
+            }
           </div>
         </section>
+
+        @if (guestUser()) {
+          <section class="card guest-section" aria-labelledby="guest-info-title">
+            <h3 id="guest-info-title">Your Details</h3>
+            <div class="feature"><ion-icon name="mail-outline" aria-hidden="true" /><span>{{ guestUser()!.email }}</span></div>
+            <div class="feature"><ion-icon name="call-outline" aria-hidden="true" /><span>{{ guestUser()!.mobile }}</span></div>
+            <div class="feature"><ion-icon name="business-outline" aria-hidden="true" /><span>{{ guestUser()!.company }}</span></div>
+          </section>
+        }
 
         <section class="card guest-section" aria-labelledby="guest-features-title">
           <h3 id="guest-features-title">With a buyer account you can</h3>
@@ -195,6 +210,10 @@ const LINKS = [
           }
         </nav>
 
+        <div style="margin-top:12px">
+          <app-update-button variant="card" />
+        </div>
+
         <button type="button" class="exit" (click)="exit()"><ion-icon name="log-out-outline" aria-hidden="true" />Exit guest mode</button>
       </div>
     </ion-content>
@@ -205,6 +224,7 @@ export class GuestProfilePage {
   private nav = inject(NavController);
   readonly features = BUYER_FEATURES;
   readonly links = LINKS;
+  guestUser = computed(() => this.auth.guestUser());
 
   /** Back to the start screen; the app stops opening on the guest pages. */
   exit() {

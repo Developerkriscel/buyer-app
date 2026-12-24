@@ -4,6 +4,7 @@ import { IonIcon } from '@ionic/angular';
 import { filter } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { UnreadService } from '../core/unread.service';
+import { UpdateButtonComponent } from './update-button.component';
 
 /**
  * Welcome line with the buyer's name and company, and shortcuts (notifications, offers, profile), above every buyer page.
@@ -12,7 +13,7 @@ import { UnreadService } from '../core/unread.service';
 @Component({
   selector: 'app-top-bar',
   standalone: true,
-  imports: [RouterLink, IonIcon],
+  imports: [RouterLink, IonIcon, UpdateButtonComponent],
   styles: [
     `
       :host {
@@ -132,6 +133,7 @@ import { UnreadService } from '../core/unread.service';
         <ion-icon class="address-chevron" name="chevron-down-outline" aria-hidden="true" />
       </a>
       <nav class="header-actions" aria-label="Shortcuts">
+        <app-update-button variant="icon" />
         <a class="header-action" routerLink="/notifications" [attr.aria-label]="'Notifications, ' + unread.count() + ' unread'">
           <ion-icon name="notifications-outline" aria-hidden="true" />
           @if (unread.count() > 0) {

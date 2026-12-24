@@ -41,7 +41,9 @@ const ROLE_PERMS = {
     'reports',
     'users',
     // The Admin Panel's About us section (company content).
-    'content'
+    'content',
+    // Central in-app update & release management.
+    'releases'
   ],
   accounts: ['dashboard', 'invoices', 'payments', 'reports'],
   sales: ['dashboard', 'buyers', 'catalog', 'sales', 'offers', 'enquiries'],

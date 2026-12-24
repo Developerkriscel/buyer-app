@@ -1,2 +1,4 @@
-/** The app's version, shown on the Profile screen. Keep in step with package.json and android/app/build.gradle (versionName). */
-export const APP_VERSION = '0.1.0';
+/** Single source of truth for the running app version. Keep synced with scripts/sync-version.mjs. */
+export const APP_VERSION = '0.2.1';
+export const APP_VERSION_CODE = 3;
+export const APP_CHANNEL = 'production';

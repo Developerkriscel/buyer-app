@@ -17,6 +17,8 @@ function ensureDirs() {
   fs.mkdirSync(path.join(uploadDir, 'avatars'), { recursive: true });
   // Pictures uploaded in the Admin Panel (categories, brands, About us, promotions, offers, products).
   fs.mkdirSync(path.join(uploadDir, 'content'), { recursive: true });
+  // Signed app update packages uploaded by release managers.
+  fs.mkdirSync(path.join(uploadDir, 'releases'), { recursive: true });
 }
 
 function openDb() {
@@ -479,6 +481,65 @@ function migrate(db) {
       FOREIGN KEY (invoice_id) REFERENCES invoices(id)
     );
     CREATE INDEX IF NOT EXISTS credit_notes_buyer ON credit_notes(buyer_id);
+  `);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS guest_users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      guest_id TEXT UNIQUE NOT NULL,
+      full_name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      mobile TEXT UNIQUE NOT NULL,
+      company TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active',
+      registered_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_login_at TEXT
+    );
+  `);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS app_releases (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      platform TEXT NOT NULL,
+      channel TEXT NOT NULL DEFAULT 'production',
+      version TEXT NOT NULL,
+      version_code INTEGER NOT NULL,
+      title TEXT,
+      release_notes TEXT NOT NULL DEFAULT '',
+      mandatory INTEGER NOT NULL DEFAULT 0,
+      min_supported_version TEXT,
+      package_type TEXT NOT NULL,
+      package_file TEXT,
+      package_name TEXT,
+      package_size INTEGER NOT NULL DEFAULT 0,
+      sha256 TEXT,
+      signature TEXT,
+      signing_key_id TEXT,
+      external_url TEXT,
+      status TEXT NOT NULL DEFAULT 'draft',
+      published_at TEXT,
+      created_by TEXT,
+      published_by TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(platform, channel, version)
+    );
+    CREATE INDEX IF NOT EXISTS app_releases_lookup ON app_releases(platform, channel, status);
+
+    CREATE TABLE IF NOT EXISTS update_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      release_id INTEGER,
+      platform TEXT NOT NULL,
+      from_version TEXT,
+      to_version TEXT,
+      event TEXT NOT NULL,
+      device_info TEXT,
+      user_id INTEGER,
+      error_message TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (release_id) REFERENCES app_releases(id) ON DELETE SET NULL
+    );
+    CREATE INDEX IF NOT EXISTS update_events_release ON update_events(release_id);
   `);
 
   // One row per sign-in (device). A token names its session, so a session can be ended from another device.
@@ -1067,7 +1128,7 @@ function seed(db) {
   setSetting(db, 'otpResendCooldownSeconds', '60');
   setSetting(db, 'otpMaxAttempts', '5');
   setSetting(db, 'allowDevOtpEcho', 'true');
-  setSetting(db, 'appName', 'Buyer Connect');
+  setSetting(db, 'appName', 'KKonnect');
   setSetting(db, 'supportEmail', 'support@buyerconnect.local');
   setSetting(db, 'supportPhone', '+91 1800 202 4500');
   setSetting(db, 'notifyEmailEnabled', 'true');
@@ -1324,22 +1385,53 @@ function seed(db) {
 }
 
 /**
- * Extra Buyer Codes for trying registration: BC-2004 to BC-2013, active and unused, valid for a year.
- * Added to any database that lacks them (existing rows are left alone), so a new install, the PC API
- * and the offline app all have them. The registered email is buyer.registration.<number>@example.com.
+ * Extra Buyer Codes for trying registration: BC-2004 to BC-2013 (QA) and BC-2014 to BC-2033 (20 extra test buyers),
+ * all active and unused, valid for a year. Added to any database that lacks them (existing rows are left alone),
+ * so a new install, the PC API, Render and the offline app all have them.
  */
+const EXTRA_TEST_BUYERS = [
+  ['BC-2014', 'Aarav Patel', 'Sunrise Foods Pvt Ltd', '9100002014', 'aarav.patel@sunrisefoods.example', '12 Ring Road', 'Ahmedabad', 'Gujarat', 'India', '380009', '24AABCS1429B1Z1'],
+  ['BC-2015', 'Meera Nair', 'Malabar Spice House', '9100002015', 'meera.nair@malabarspice.example', '45 MG Road', 'Kochi', 'Kerala', 'India', '682016', '32AABCM1529B1Z2'],
+  ['BC-2016', 'Rohan Verma', 'Capital Mart Wholesale', '9100002016', 'rohan.verma@capitalmart.example', '88 Connaught Place', 'New Delhi', 'Delhi', 'India', '110001', '07AABCC1629B1Z3'],
+  ['BC-2017', 'Ananya Iyer', 'Deccan Fresh Imports', '9100002017', 'ananya.iyer@deccanfresh.example', '23 Anna Salai', 'Chennai', 'Tamil Nadu', 'India', '600002', '33AABCD1729B1Z4'],
+  ['BC-2018', 'Vikram Joshi', 'Sahyadri Agro Exports', '9100002018', 'vikram.joshi@sahyadriagro.example', '19 FC Road', 'Pune', 'Maharashtra', 'India', '411004', '27AABCS1829B1Z5'],
+  ['BC-2019', 'Sneha Kulkarni', 'Coastal Pantry LLC', '9100002019', 'sneha.kulkarni@coastalpantry.example', '104 Bandra West', 'Mumbai', 'Maharashtra', 'India', '400050', '27AABCC1929B1Z6'],
+  ['BC-2020', 'Kabir Malhotra', 'Royal Heritage Grocers', '9100002020', 'kabir.malhotra@royalheritage.example', '7 Mall Road', 'Amritsar', 'Punjab', 'India', '143001', '03AABCR2029B1Z7'],
+  ['BC-2021', 'Diya Kapoor', 'Golden Grain Distributors', '9100002021', 'diya.kapoor@goldengrain.example', '31 Sector 18', 'Noida', 'Uttar Pradesh', 'India', '201301', '09AABCG2129B1Z8'],
+  ['BC-2022', 'Arjun Reddy', 'Hyderabad Retail Hub', '9100002022', 'arjun.reddy@hydretail.example', '62 Jubilee Hills', 'Hyderabad', 'Telangana', 'India', '500033', '36AABCH2229B1Z9'],
+  ['BC-2023', 'Neha Agarwal', 'Pink City Trading Co', '9100002023', 'neha.agarwal@pinkcitytrade.example', '14 MI Road', 'Jaipur', 'Rajasthan', 'India', '302001', '08AABCP2329B1Z0'],
+  ['BC-2024', 'Siddharth Rao', 'Garden City Provisions', '9100002024', 'siddharth.rao@gardencity.example', '90 Indiranagar', 'Bengaluru', 'Karnataka', 'India', '560038', '29AABCG2429B1Z1'],
+  ['BC-2025', 'Pooja Desai', 'Gujarat Gourmet Mart', '9100002025', 'pooja.desai@gujaratgourmet.example', '51 Athwa Gate', 'Surat', 'Gujarat', 'India', '395001', '24AABCG2529B1Z2'],
+  ['BC-2026', 'Karan Singh', 'Frontier Spice Traders', '9100002026', 'karan.singh@frontierspice.example', '28 Civil Lines', 'Ludhiana', 'Punjab', 'India', '141001', '03AABCF2629B1Z3'],
+  ['BC-2027', 'Ritu Chatterjee', 'Bengal Basket Exports', '9100002027', 'ritu.chatterjee@bengalbasket.example', '17 Park Street', 'Kolkata', 'West Bengal', 'India', '700016', '19AABCB2729B1Z4'],
+  ['BC-2028', 'Nikhil Bansal', 'Central India Supplies', '9100002028', 'nikhil.bansal@centralindia.example', '5 Vijay Nagar', 'Indore', 'Madhya Pradesh', 'India', '452010', '23AABCC2829B1Z5'],
+  ['BC-2029', 'Ishita Sengupta', 'Eastern Harvest Ltd', '9100002029', 'ishita.sengupta@easternharvest.example', '74 Salt Lake', 'Kolkata', 'West Bengal', 'India', '700091', '19AABCE2929B1Z6'],
+  ['BC-2030', 'Devansh Trivedi', 'Narmada Foods Group', '9100002030', 'devansh.trivedi@narmadafoods.example', '39 Alkapuri', 'Vadodara', 'Gujarat', 'India', '390007', '24AABCN3029B1Z7'],
+  ['BC-2031', 'Tanya Bhatia', 'Metro Bulk Buyers', '9100002031', 'tanya.bhatia@metrobulk.example', '11 Cyber City', 'Gurugram', 'Haryana', 'India', '122002', '06AABCM3129B1Z8'],
+  ['BC-2032', 'Manish Gupta', 'Varanasi Ethnic Mart', '9100002032', 'manish.gupta@varanasimart.example', '22 Godowlia', 'Varanasi', 'Uttar Pradesh', 'India', '221001', '09AABCV3229B1Z9'],
+  ['BC-2033', 'Kavya Menon', 'Al Noor Gulf Imports', '9100002033', 'kavya.menon@alnoorimports.example', '108 Al Karama', 'Dubai', 'Dubai', 'UAE', '00000', null]
+];
+
 function seedRegistrationTestBuyers(db) {
-  const insert = db.prepare(`
+  const insertQa = db.prepare(`
     INSERT OR IGNORE INTO buyers(buyer_code,name,company,mobile,email,address,city,state,country,postal_code,gst,status,code_status,code_expires_at,group_name)
     VALUES (?,?,'Buyer Connect QA',?,?,'1 Test Lane, Delhi, Delhi 110001','Delhi','Delhi','India','110001',NULL,'active','active',datetime('now','+365 days'),'standard')
   `);
   for (let number = 2004; number <= 2013; number++) {
-    insert.run(
+    insertQa.run(
       `BC-${number}`,
       number === 2004 ? 'Registration Test Buyer' : `Registration Test Buyer ${number}`,
       `9000000${String(number - 2000).padStart(3, '0')}`,
       `buyer.registration.${number}@example.com`
     );
+  }
+
+  const insertExtra = db.prepare(`
+    INSERT OR IGNORE INTO buyers(buyer_code,name,company,mobile,email,address,city,state,country,postal_code,gst,status,code_status,code_expires_at,group_name)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,'active','active',datetime('now','+365 days'),'standard')
+  `);
+  for (const row of EXTRA_TEST_BUYERS) {
+    insertExtra.run(...row);
   }
 }
 
@@ -2117,6 +2209,53 @@ function seedContentDefaults(db) {
   }
 }
 
+function seedDefaultReleases(db) {
+  if (db.prepare('SELECT 1 FROM app_releases LIMIT 1').get()) return;
+  const crypto = require('crypto');
+  const baselineVersion = '0.2.1';
+  const baselineCode = 3;
+  const now = new Date().toISOString();
+  const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
+  const insert = db.prepare(
+    `INSERT OR IGNORE INTO app_releases(
+      platform, channel, version, version_code, title, release_notes, mandatory,
+      package_type, package_size, sha256, status, published_at, created_by, published_by
+    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+  );
+  insert.run(
+    'web',
+    'production',
+    baselineVersion,
+    baselineCode,
+    `KKonnect ${baselineVersion}`,
+    '• Current web/PWA baseline release\n• Automatic in-app update checking enabled\n• Service worker caching with preserved user data and sessions',
+    0,
+    'pwa',
+    0,
+    hash(`web|production|${baselineVersion}|${baselineCode}|pwa`),
+    'published',
+    now,
+    'system',
+    'system'
+  );
+  insert.run(
+    'android',
+    'production',
+    baselineVersion,
+    baselineCode,
+    `KKonnect ${baselineVersion}`,
+    '• Current Android baseline release (versionCode 3)\n• Secure signed in-app APK updater enabled\n• Existing accounts, settings, and offline data preserved on upgrade',
+    0,
+    'apk',
+    0,
+    hash(`android|production|${baselineVersion}|${baselineCode}|apk`),
+    'published',
+    now,
+    'system',
+    'system'
+  );
+}
+
 function getDb() {
   const db = openDb();
   migrate(db);
@@ -2129,6 +2268,7 @@ function getDb() {
   seedTradeDemoData(db);
   seedContainerDemoData(db);
   seedContentDefaults(db);
+  seedDefaultReleases(db);
   assignProductBrands(db);
   syncRegistrationStatus(db);
   return db;

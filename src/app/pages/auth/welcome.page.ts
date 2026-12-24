@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonSpinner, NavController, ToastController } from '@ionic/angular';
 import { PoweredByComponent } from '../../components/powered-by.component';
 import { RegisterStepsComponent } from '../../components/register-steps.component';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { apiErrorMessage } from '../../core/http-error';
@@ -13,7 +14,7 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
 @Component({
   selector: 'app-welcome',
   standalone: true,
-  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner, PoweredByComponent, RegisterStepsComponent],
+  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner, PoweredByComponent, RegisterStepsComponent, UpdateButtonComponent],
   // Same hero, sheet, field and buttons as the sign-in screen.
   styleUrl: './login.page.scss',
   template: `
@@ -23,7 +24,7 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
           <svg class="hero-swirl" viewBox="0 0 160 200" aria-hidden="true">
             <path d="M150 4C112 18 96 52 116 74c18 20 46 6 38-16-9-24-52-20-72 8-24 34-6 78-44 104" />
           </svg>
-          <span class="bc-logo-plate hero-brand"><img src="assets/brand/krishna-overseas-logo.png" alt="Krishna Overseas Inc." /></span>
+          <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
           <h1>Activate your <em>Buyer Code</em> to get started.</h1>
 
           <div class="hero-art" aria-hidden="true">
@@ -79,6 +80,9 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
               <span class="guest-copy"><strong>Continue as Guest</strong><span>Browse the catalog without an account</span></span>
               <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
             </button>
+            <div style="margin-top:14px">
+              <app-update-button variant="pill" />
+            </div>
           </div>
           <app-powered-by class="sheet-footer" />
         </main>
@@ -139,10 +143,8 @@ export class WelcomePage {
     }
   }
 
-  /** Browse the catalog and company pages without an account. */
   continueAsGuest() {
-    this.auth.startGuest();
-    void this.nav.navigateRoot('/guest/home');
+    void this.nav.navigateRoot('/guest/login');
   }
 
   async support() {

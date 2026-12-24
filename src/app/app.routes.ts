@@ -96,8 +96,21 @@ export const routes: Routes = [
       { path: 'promotions', data: { section: 'promotions' }, loadComponent: () => import('./pages/admin/content-admin.page').then((m) => m.ContentAdminPage) },
       { path: 'featured', data: { section: 'featured' }, loadComponent: () => import('./pages/admin/content-admin.page').then((m) => m.ContentAdminPage) },
       { path: 'offers', data: { section: 'offers' }, loadComponent: () => import('./pages/admin/content-admin.page').then((m) => m.ContentAdminPage) },
+      { path: 'guest-users', loadComponent: () => import('./pages/admin/guest-users.page').then((m) => m.GuestUsersPage) },
+      { path: 'releases', loadComponent: () => import('./pages/admin/releases-admin.page').then((m) => m.ReleasesAdminPage) },
       { path: '**', loadComponent: () => import('./pages/admin/admin-home.page').then((m) => m.AdminHomePage) }
     ]
+  },
+  // Guest registration and login (no guard: accessible to anyone not signed in).
+  {
+    path: 'guest/register',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/guest/guest-register.page').then((m) => m.GuestRegisterPage)
+  },
+  {
+    path: 'guest/login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/guest/guest-login.page').then((m) => m.GuestLoginPage)
   },
   // Guest access (Continue as Guest): the catalog and company pages, read-only, without an account. The catalog and
   // product pages are the buyers' own, without their enquiry buttons (route data guest).

@@ -63,6 +63,17 @@ const TOKEN_KEY = 'bc_token';
 const USER_KEY = 'bc_user';
 /** Set while someone browses without an account (Continue as Guest), so the app reopens on the guest home. */
 const GUEST_KEY = 'bc_guest';
+const GUEST_TOKEN_KEY = 'bc_guest_token';
+const GUEST_USER_KEY = 'bc_guest_user';
+
+export interface GuestUser {
+  id: number;
+  guest_id: string;
+  full_name: string;
+  email: string;
+  mobile: string;
+  company: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -74,8 +85,13 @@ export class AuthService {
   isBuyer = computed(() => this.userSig()?.role === 'buyer');
   isStaff = computed(() => !!this.userSig() && this.userSig()!.role !== 'buyer');
   private guestSig = signal(localStorage.getItem(GUEST_KEY) === '1');
-  /** Browsing as a guest: no account and no token, only the public catalog and company pages. */
+  private guestTokenSig = signal<string | null>(localStorage.getItem(GUEST_TOKEN_KEY));
+  private guestUserSig = signal<GuestUser | null>(this.readGuestUser());
+  /** Browsing as a guest: no buyer account signed in. Includes both anonymous and registered guests. */
   isGuest = computed(() => this.guestSig() && !this.tokenSig());
+  /** A registered guest who has a token (registered or logged in). */
+  isRegisteredGuest = computed(() => !!this.guestTokenSig() && this.guestSig());
+  guestUser = computed(() => this.guestUserSig());
   /** Why the user was signed out without asking, shown on the login screen. */
   sessionNotice = signal('');
 
@@ -101,6 +117,15 @@ export class AuthService {
     }
   }
 
+  private readGuestUser(): GuestUser | null {
+    try {
+      const raw = localStorage.getItem(GUEST_USER_KEY);
+      return raw ? (JSON.parse(raw) as GuestUser) : null;
+    } catch {
+      return null;
+    }
+  }
+
   setSession(token: string, user: SessionUser) {
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -120,6 +145,23 @@ export class AuthService {
 
   endGuest() {
     this.setGuest(false);
+    this.clearGuestSession();
+  }
+
+  setGuestSession(token: string, guest: GuestUser) {
+    localStorage.setItem(GUEST_TOKEN_KEY, token);
+    localStorage.setItem(GUEST_USER_KEY, JSON.stringify(guest));
+    this.guestTokenSig.set(token);
+    this.guestUserSig.set(guest);
+    this.setGuest(true);
+    this.sessionNotice.set('');
+  }
+
+  clearGuestSession() {
+    localStorage.removeItem(GUEST_TOKEN_KEY);
+    localStorage.removeItem(GUEST_USER_KEY);
+    this.guestTokenSig.set(null);
+    this.guestUserSig.set(null);
   }
 
   private setGuest(on: boolean) {

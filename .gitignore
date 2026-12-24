@@ -9,6 +9,7 @@ uploads/
 server/data/*.sqlite
 server/data/*.sqlite-*
 server/data/*.secret
+server/data/*.jwk.json
 server/mail-outbox.json
 .env
 .DS_Store

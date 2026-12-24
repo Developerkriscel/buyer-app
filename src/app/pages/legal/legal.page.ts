@@ -17,7 +17,7 @@ import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar 
       <div style="padding:16px">
         <div class="bc-card">
           <h2 style="margin-top:0">{{ title }}</h2>
-          <p>Buyer Connect customer app. Use this space for help, privacy, and terms content from your organisation.</p>
+          <p>KKonnect customer app. Use this space for help, privacy, and terms content from your organisation.</p>
         </div>
       </div>
     </ion-content>

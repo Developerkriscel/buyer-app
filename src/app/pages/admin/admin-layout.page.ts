@@ -17,6 +17,7 @@ import {
   starOutline
 } from 'ionicons/icons';
 import { AuthService } from '../../core/auth.service';
+import { UpdateButtonComponent } from '../../components/update-button.component';
 import { SECTIONS, canManage } from './content-sections';
 
 /** Wider than this, the menu is a sidebar; up to it (tablets and phones), it slides in from the hamburger. */
@@ -29,7 +30,7 @@ const SIDEBAR_FROM = '(min-width: 901px)';
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, IonContent, IonIcon, IonMenu, IonSplitPane],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, IonContent, IonIcon, IonMenu, IonSplitPane, UpdateButtonComponent],
   template: `
     <ion-split-pane contentId="admin-main" [when]="sidebarFrom" (ionSplitPaneVisible)="sidebar.set($event.detail.visible)">
       <ion-menu
@@ -44,8 +45,8 @@ const SIDEBAR_FROM = '(min-width: 901px)';
         <ion-content class="admin-nav-content">
           <nav class="admin-nav" aria-label="Admin Panel">
             <div class="admin-brand">
-              <span class="bc-logo-plate"><img src="assets/brand/krishna-overseas-logo.png" alt="Krishna Overseas Inc." /></span>
-              <p>Buyer Connect Admin</p>
+              <span class="bc-logo-plate"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
+              <p>KKonnect Admin</p>
               @if (!sidebar()) {
                 <button type="button" class="admin-menu-close" aria-label="Close menu" (click)="closeMenu()">
                   <ion-icon name="close-outline" aria-hidden="true" />
@@ -68,8 +69,19 @@ const SIDEBAR_FROM = '(min-width: 901px)';
               <a routerLink="/admin/buyers" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
                 <ion-icon name="people-outline" aria-hidden="true" />Buyers
               </a>
+              <a routerLink="/admin/guest-users" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+                <ion-icon name="people-outline" aria-hidden="true" />Guest Users
+              </a>
+              @if (canManageReleases()) {
+                <a routerLink="/admin/releases" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+                  <ion-icon name="cloud-download-outline" aria-hidden="true" />App Releases
+                </a>
+              }
               <a routerLink="/tabs/home" (click)="closeMenu()"><ion-icon name="phone-portrait-outline" aria-hidden="true" />Customer app</a>
               <button type="button" (click)="closeMenu(); auth.logout()"><ion-icon name="log-out-outline" aria-hidden="true" />Sign out</button>
+              <div style="margin-top:12px;padding:0 4px">
+                <app-update-button variant="pill" />
+              </div>
             </div>
           </nav>
         </ion-content>
@@ -89,8 +101,6 @@ const SIDEBAR_FROM = '(min-width: 901px)';
             >
               <ion-icon name="menu-outline" aria-hidden="true" />
             </button>
-            <span class="bc-logo-plate"><img src="assets/brand/krishna-overseas-logo.png" alt="Krishna Overseas Inc." /></span>
-            <p>Buyer Connect Admin</p>
           </header>
         }
         <ion-content class="admin-main-content">
@@ -266,12 +276,14 @@ const SIDEBAR_FROM = '(min-width: 901px)';
 
       .admin-topbar .bc-logo-plate {
         flex: none;
-        padding: 4px 8px;
-        border-radius: 10px;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
       }
 
       .admin-topbar .bc-logo-plate img {
-        width: 76px;
+        width: 40px;
       }
 
       .admin-menu-button {
@@ -321,6 +333,11 @@ export class AdminLayoutPage {
   menuOpen = signal(false);
   /** The content sections this staff member may manage. */
   sections = computed(() => SECTIONS.filter((s) => canManage(s, this.auth.user()?.permissions)));
+  /** Whether this staff member may publish/manage app releases. */
+  canManageReleases = computed(() => {
+    const perms = this.auth.user()?.permissions || [];
+    return perms.includes('*') || perms.includes('releases');
+  });
 
   constructor() {
     addIcons({

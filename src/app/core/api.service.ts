@@ -631,6 +631,32 @@ export class ApiService {
     return this.http.get<any>(`/api/admin/reports/${type}`);
   }
 
+  // ── Guest user ──────────────────────────────────────────────────────────────
+
+  guestRegister(data: { full_name: string; email: string; mobile: string; company: string }) {
+    return this.http.post<{ token: string; guest: any }>('/api/public/guest/register', data);
+  }
+
+  guestLogin(identifier: string) {
+    return this.http.post<{ token: string; guest: any }>('/api/public/guest/login', { identifier });
+  }
+
+  adminGuestUsers(params?: { q?: string; status?: string }) {
+    return this.http.get<{ items: any[] }>('/api/admin/guest-users', { params: params as any });
+  }
+
+  adminGetGuest(id: number) {
+    return this.http.get<any>(`/api/admin/guest-users/${id}`);
+  }
+
+  adminPatchGuest(id: number, data: Record<string, any>) {
+    return this.http.patch<any>(`/api/admin/guest-users/${id}`, data);
+  }
+
+  adminDeleteGuest(id: number) {
+    return this.http.delete<{ ok: boolean }>(`/api/admin/guest-users/${id}`);
+  }
+
   async downloadAuth(url: string, filename: string) {
     const token = localStorage.getItem('bc_token');
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });

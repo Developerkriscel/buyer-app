@@ -782,14 +782,16 @@ textarea:focus-visible {
   }
 
   .ca-overlay {
-    padding: 0;
+    // Keep the full-screen editor clear of the phone's status and navigation bars.
+    padding: max(var(--ion-safe-area-top, 0px), env(safe-area-inset-top, 0px)) 0
+      max(var(--ion-safe-area-bottom, 0px), env(safe-area-inset-bottom, 0px));
     place-items: stretch;
   }
 
   .ca-dialog,
   .ca-dialog.narrow {
     width: 100%;
-    max-height: 100dvh;
+    max-height: 100%;
     border-radius: 0;
   }
 

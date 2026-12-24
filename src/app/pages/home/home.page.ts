@@ -383,7 +383,7 @@ const CAMPAIGN_KINDS: Record<string, string> = {
           <section #productsSection class="products-section">
             <div class="section-heading">
               <div>
-                <span class="section-eyebrow">PICKS FOR YOUR STORE</span>
+               
                 <h2>{{ productHeading() }}</h2>
                 @if (selectedCategory()?.description; as description) {
                   <p class="category-description">{{ description }}</p>

@@ -1183,7 +1183,8 @@ function seedProduction(db) {
     const problem = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'SUPER_ADMIN_EMAIL is not an email address' : passwordProblem(password);
     if (problem) {
       throw new Error(
-        `First start of a live server (NODE_ENV=production): set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD in .env to create ` +
+        `First start of a live server (NODE_ENV=production): set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD in the server environment ` +
+          `(Render: the service's Environment settings; local: .env) to create ` +
           `the first Super Admin. ${problem.replace(/^Password/, 'SUPER_ADMIN_PASSWORD')}.`
       );
     }

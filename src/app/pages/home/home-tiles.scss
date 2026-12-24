@@ -85,13 +85,21 @@
 }
 
 // Show Our Brands in a single horizontal row on phones (4 visible side-by-side, scrolls if more).
-@media (max-width: 767px) {
-  .brand-section .department-grid {
-    grid-auto-flow: column;
-    grid-template-rows: auto;
-    grid-auto-columns: minmax(76px, calc((100% - 24px) / 4));
-    gap: 8px;
-  }
+.brand-section .department-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.brand-section .brand-card {
+  flex: 0 0 calc((100% - 24px) / 4);
+  min-width: 72px;
+  max-width: 96px;
+  grid-row: auto !important;
+  grid-column: auto !important;
 }
 
 // From tablets up there is room for every brand: the circles wrap into rows instead of scrolling sideways

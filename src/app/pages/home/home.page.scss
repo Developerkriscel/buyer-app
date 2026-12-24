@@ -554,6 +554,23 @@ ion-menu.buyer-menu {
   gap: 10px 8px;
 }
 
+// Our Brands: always ONE horizontal row (4 tiles fit across a phone; scrolls horizontally if more).
+.brand-section .department-grid,
+.brand-section .brand-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.brand-section .brand-card {
+  flex: 0 0 calc((100% - 24px) / 4);
+  min-width: 72px;
+  max-width: 96px;
+}
+
 .category-bubble {
   display: flex;
   flex: 0 0 76px;

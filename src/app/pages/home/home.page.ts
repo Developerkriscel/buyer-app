@@ -260,13 +260,11 @@ const CAMPAIGN_KINDS: Record<string, string> = {
                 </div>
                 <a routerLink="/tabs/catalog">VIEW ALL <ion-icon name="arrow-forward-outline" /></a>
               </div>
-              <div class="department-grid">
+              <div class="department-grid brand-grid">
                 @for (brand of brands(); track brand.id; let i = $index) {
                   <a
                     class="department-card brand-card"
-                    [class.page-start]="i % 2 === 0"
-                    [style.grid-row]="categoryTileRow(i)"
-                    [style.grid-column]="categoryTileColumn(i)"
+                    [class.page-start]="i % 4 === 0"
                     routerLink="/tabs/catalog"
                     [queryParams]="{ brand: brand.name }"
                     [attr.aria-label]="brand.name + ' products'"

@@ -349,9 +349,7 @@ const ALL_PRODUCTS = 20;
               @for (brand of brands(); track brand.id; let i = $index) {
                 <a
                   class="department-card brand-card"
-                  [class.page-start]="i % 2 === 0"
-                  [style.grid-row]="tileRow(i)"
-                  [style.grid-column]="tileColumn(i)"
+                  [class.page-start]="i % 4 === 0"
                   routerLink="/guest/catalog"
                   [queryParams]="{ brand: brand.name }"
                   [attr.aria-label]="brand.name + ' products'"

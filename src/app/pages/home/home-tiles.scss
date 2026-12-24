@@ -84,6 +84,16 @@
   line-clamp: 2;
 }
 
+// Show Our Brands in a single horizontal row on phones (4 visible side-by-side, scrolls if more).
+@media (max-width: 767px) {
+  .brand-section .department-grid {
+    grid-auto-flow: column;
+    grid-template-rows: auto;
+    grid-auto-columns: minmax(76px, calc((100% - 24px) / 4));
+    gap: 8px;
+  }
+}
+
 // From tablets up there is room for every brand: the circles wrap into rows instead of scrolling sideways
 // (hard with a mouse). The template places each circle for the phone's pages of four, hence !important.
 @media (min-width: 768px) {

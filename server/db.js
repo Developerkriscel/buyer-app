@@ -1194,7 +1194,7 @@ function seedProduction(db) {
         otpResendCooldownSeconds: '60',
         otpMaxAttempts: '5',
         allowDevOtpEcho: 'false',
-        appName: 'Buyer Connect',
+        appName: 'KKonnect',
         supportEmail: String(process.env.SUPPORT_EMAIL || '').trim(),
         supportPhone: String(process.env.SUPPORT_PHONE || '').trim(),
         notifyEmailEnabled: 'true',
@@ -2350,6 +2350,9 @@ function getDb() {
   migrate(db);
   if (isProduction()) {
     seedProduction(db);
+    if (/^(1|true|yes)$/i.test(String(process.env.SEED_TEST_BUYERS || '').trim())) {
+      seedRegistrationTestBuyers(db);
+    }
   } else {
     // Testing: demo buyers, staff and records (see the README for the sign-ins).
     seed(db);

@@ -45,8 +45,8 @@ const SIDEBAR_FROM = '(min-width: 901px)';
         <ion-content class="admin-nav-content">
           <nav class="admin-nav" aria-label="Admin Panel">
             <div class="admin-brand">
-              <span class="bc-logo-plate"><img src="assets/brand/kkonnect-logo.png" alt="Krishna Konnect" /></span>
-              <p>Krishna Konnect Admin</p>
+              <span class="bc-logo-plate"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
+              <p>KKonnect Admin</p>
               @if (!sidebar()) {
                 <button type="button" class="admin-menu-close" aria-label="Close menu" (click)="closeMenu()">
                   <ion-icon name="close-outline" aria-hidden="true" />

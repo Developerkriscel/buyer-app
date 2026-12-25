@@ -1,7 +1,7 @@
 {
-  "name": "Krishna Konnect",
-  "short_name": "Krishna Konnect",
-  "description": "Krishna Konnect customer portal for invoices, orders, container tracking, catalog and offers.",
+  "name": "KKonnect",
+  "short_name": "KKonnect",
+  "description": "KKonnect customer portal for invoices, orders, container tracking, catalog and offers.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

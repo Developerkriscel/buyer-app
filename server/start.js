@@ -50,7 +50,7 @@ async function main() {
   }
 
   const server = app.listen(PORT, () => {
-    console.log(`Krishna Konnect API http://127.0.0.1:${PORT} (storage: ${store.enabled ? 'neon' : 'local'})`);
+    console.log(`KKonnect API http://127.0.0.1:${PORT} (storage: ${store.enabled ? 'neon' : 'local'})`);
   });
 
   // Periodic safety net sync every 5 minutes in case background updates occur outside HTTP mutations.

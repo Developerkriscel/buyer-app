@@ -206,7 +206,7 @@ function serializeRelease(row, { includeAdmin = false } = {}) {
     channel: row.channel,
     version: row.version,
     versionCode: Number(row.version_code || 0),
-    title: row.title || `Krishna Konnect ${row.version}`,
+    title: row.title || `KKonnect ${row.version}`,
     releaseNotes: row.release_notes || '',
     mandatory: Boolean(row.mandatory),
     minSupportedVersion: row.min_supported_version || null,
@@ -551,7 +551,7 @@ function registerUpdateRoutes(app, db, { authRequired, requirePerm, logActivity,
       .get(platform, channel);
     const parsedCode = Number(body.versionCode || 0);
     const versionCode = Number.isInteger(parsedCode) && parsedCode > 0 ? parsedCode : Number(maxCodeRow?.maxCode || 0) + 1;
-    const title = String(body.title || `Krishna Konnect ${version}`).trim().slice(0, 120);
+    const title = String(body.title || `KKonnect ${version}`).trim().slice(0, 120);
     const releaseNotes = String(body.releaseNotes || '').trim().slice(0, 5000);
     const mandatory = body.mandatory === true || body.mandatory === 'true' || body.mandatory === '1' || body.mandatory === 1 ? 1 : 0;
     const minSupportedVersion = body.minSupportedVersion ? String(body.minSupportedVersion).trim() : null;

@@ -123,8 +123,8 @@ const CAMPAIGN_KINDS: Record<string, string> = {
     <ion-menu class="buyer-menu" menuId="buyer-menu" contentId="home-menu-content" side="start">
       <div class="drawer-header">
         <div class="drawer-brand">
-          <img class="drawer-logo" src="assets/brand/kkonnect-logo.png" alt="Krishna Konnect" />
-          <small>Krishna Konnect · Shopping for your business</small>
+          <img class="drawer-logo" src="assets/brand/kkonnect-logo.png" alt="KKonnect" />
+          <small>KKonnect · Shopping for your business</small>
         </div>
         <div class="drawer-buyer">
           <span class="buyer-avatar">{{ buyerInitials }}</span>

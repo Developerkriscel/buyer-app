@@ -52,7 +52,7 @@ function bytesToHex(buffer: ArrayBuffer): string {
 }
 
 /**
- * Central client-side In-App Update Service for Krishna Konnect.
+ * Central client-side In-App Update Service for KKonnect.
  *
  * Works across all supported platforms without touching user accounts, tokens,
  * localStorage settings, IndexedDB offline databases, or server-side buyer data:
@@ -207,7 +207,7 @@ export class UpdateService {
 
       const message =
         this.platform() === 'web'
-          ? `Update successful! Krishna Konnect v${pending.toVersion || current} is now active.`
+          ? `Update successful! KKonnect v${pending.toVersion || current} is now active.`
           : `Update successful! You are now running v${current}.`;
       this.status.set('installed');
       this.installStage.set('done');
@@ -441,7 +441,7 @@ export class UpdateService {
       void this.reportEvent('download_started', release.id, this.installedVersion(), release.version);
       this.status.set('downloading');
       this.installStage.set('download');
-      this.statusMessage.set(`Downloading Krishna Konnect v${release.version}…`);
+      this.statusMessage.set(`Downloading KKonnect v${release.version}…`);
 
       // If this release has a downloadable package, stream it with real progress and verify its SHA-256!
       if (release.downloadUrl) {
@@ -611,7 +611,7 @@ export class UpdateService {
       const verified = await AppUpdater.downloadAndVerifyApk({
         url: downloadUrl,
         sha256: release.sha256 || '',
-        fileName: release.packageName || `KrishnaKonnect-${release.version}.apk`,
+        fileName: release.packageName || `KKonnect-${release.version}.apk`,
         allowInsecureLocal: false
       });
 
@@ -647,7 +647,7 @@ export class UpdateService {
       const result = await AppUpdater.installApk({ filePath: this.downloadedApkPath });
       if (result.needsPermission) {
         this.status.set('needs-permission');
-        this.statusMessage.set('Allow "Install unknown apps" for Krishna Konnect, then return and tap Install Now.');
+        this.statusMessage.set('Allow "Install unknown apps" for KKonnect, then return and tap Install Now.');
         await AppUpdater.openInstallPermissionSettings();
         return;
       }

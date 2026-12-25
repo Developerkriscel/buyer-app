@@ -435,7 +435,7 @@ function describeDevice(userAgent) {
   else if (/Linux/.test(ua)) os = 'Linux PC';
   // Android's WebView marks itself "wv": that is the Buyer Connect app, not a browser.
   const client = /;\s*wv\)/.test(ua)
-    ? 'Krishna Konnect app'
+    ? 'KKonnect app'
     : /Edg\//.test(ua)
       ? 'Edge'
       : /OPR\//.test(ua)
@@ -585,8 +585,8 @@ async function sendOtp(email, purpose, buyerId) {
     try {
       await sendMail(
         email,
-        'Your Krishna Konnect verification code',
-        `Your Krishna Konnect verification code is ${code}.\n\n` +
+        'Your KKonnect verification code',
+        `Your KKonnect verification code is ${code}.\n\n` +
           `It expires in ${cfg.validityMinutes} minutes. Never share it with anyone. If you did not ask for it, ignore this email.`
       );
     } catch (error) {
@@ -677,7 +677,7 @@ app.get('/api/health', (_req, res) => {
   const storage = neonStore ? neonStore.status() : { enabled: false, storage: 'local', lastSyncAt: null };
   res.json({
     ok: true,
-    name: getSetting(db, 'appName', 'Krishna Konnect'),
+    name: getSetting(db, 'appName', 'KKonnect'),
     storage: storage.storage,
     lastSyncAt: storage.lastSyncAt || null
   });
@@ -685,7 +685,7 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/settings/public', (_req, res) => {
   res.json({
-    appName: getSetting(db, 'appName', 'Krishna Konnect'),
+    appName: getSetting(db, 'appName', 'KKonnect'),
     supportEmail: getSetting(db, 'supportEmail', ''),
     supportPhone: getSetting(db, 'supportPhone', ''),
     escalation: escalationContact(),
@@ -939,7 +939,7 @@ app.post('/api/auth/register', (req, res) => {
     notify({
       buyerId: buyer.id,
       userId: db.prepare('SELECT id FROM users WHERE buyer_id = ?').get(buyer.id).id,
-      title: 'Welcome to Krishna Konnect',
+      title: 'Welcome to KKonnect',
       body: 'Your account is active. Explore invoices, orders, and exclusive offers.',
       type: 'system'
     });
@@ -2094,7 +2094,7 @@ async function emailEscalation({ ticket, reason, salesPerson, details, buyerId, 
     const text = [
       `${contact.name},`,
       '',
-      'A buyer has escalated a problem with their sales person in Krishna Konnect.',
+      'A buyer has escalated a problem with their sales person in KKonnect.',
       '',
       `Ticket:        ${ticket}`,
       `Buyer:         ${oneLine(buyer.name)}, ${oneLine(buyer.company)} (${oneLine(buyer.buyer_code)})`,
@@ -3283,6 +3283,6 @@ if (!globalThis.__KKONNECT_DEFER_LISTEN__) {
   }
 
   app.listen(PORT, () => {
-    console.log(`Krishna Konnect API http://127.0.0.1:${PORT}`);
+    console.log(`KKonnect API http://127.0.0.1:${PORT}`);
   });
 }

@@ -1188,7 +1188,7 @@ function seedProduction(db) {
         otpResendCooldownSeconds: '60',
         otpMaxAttempts: '5',
         allowDevOtpEcho: 'false',
-        appName: 'Krishna Konnect',
+        appName: 'KKonnect',
         supportEmail: String(process.env.SUPPORT_EMAIL || '').trim(),
         supportPhone: String(process.env.SUPPORT_PHONE || '').trim(),
         notifyEmailEnabled: 'true',
@@ -1248,7 +1248,7 @@ function seed(db) {
   setSetting(db, 'otpResendCooldownSeconds', '60');
   setSetting(db, 'otpMaxAttempts', '5');
   setSetting(db, 'allowDevOtpEcho', 'true');
-  setSetting(db, 'appName', 'Krishna Konnect');
+  setSetting(db, 'appName', 'KKonnect');
   setSetting(db, 'supportEmail', 'support@buyerconnect.local');
   setSetting(db, 'supportPhone', '+91 1800 202 4500');
   setSetting(db, 'notifyEmailEnabled', 'true');
@@ -2319,7 +2319,7 @@ function seedDefaultReleases(db) {
     'production',
     baselineVersion,
     baselineCode,
-    `Krishna Konnect ${baselineVersion}`,
+    `KKonnect ${baselineVersion}`,
     '• Current web/PWA baseline release\n• Automatic in-app update checking enabled\n• Service worker caching with preserved user data and sessions',
     0,
     'pwa',
@@ -2335,7 +2335,7 @@ function seedDefaultReleases(db) {
     'production',
     baselineVersion,
     baselineCode,
-    `Krishna Konnect ${baselineVersion}`,
+    `KKonnect ${baselineVersion}`,
     '• Current Android baseline release (versionCode 3)\n• Secure signed in-app APK updater enabled\n• Existing accounts, settings, and offline data preserved on upgrade',
     0,
     'apk',

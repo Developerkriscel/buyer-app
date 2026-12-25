@@ -79,8 +79,10 @@ type Part = { kind: 'text' | 'image'; block: AboutBlock } | { kind: 'facts'; fac
       .about-heading h2 {
         margin: 2px 0 0;
         color: #0f172a;
+        font-family: 'Trajan Pro', 'trajan-pro', 'Cinzel', 'Times New Roman', serif;
         font-size: var(--bc-fs-lg);
         font-weight: 700;
+        letter-spacing: 0.04em;
         line-height: 1.2;
       }
       .about-card {
@@ -152,12 +154,60 @@ type Part = { kind: 'text' | 'image'; block: AboutBlock } | { kind: 'facts'; fac
         border: 1px solid rgba(255, 255, 255, 0.9);
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.72);
-        overflow-wrap: anywhere;
+        text-align: center;
+        overflow-wrap: break-word;
       }
       .about-facts ion-icon {
-        margin-bottom: 2px;
-        color: #2563eb;
+        box-sizing: content-box;
+        width: 20px;
+        height: 20px;
+        margin-bottom: 6px;
+        padding: 9px;
+        border-radius: 12px;
+        color: #1d4ed8;
         font-size: 20px;
+        background: #dbeafe;
+        box-shadow: 0 4px 10px rgba(29, 78, 216, 0.14);
+        will-change: transform;
+        animation: af-float 2.8s ease-in-out infinite;
+      }
+      .about-facts li:nth-child(4n + 2) ion-icon {
+        color: #c2410c;
+        background: #ffedd5;
+        box-shadow: 0 4px 10px rgba(194, 65, 12, 0.14);
+        animation: af-pulse 2.4s ease-in-out infinite;
+      }
+      .about-facts li:nth-child(4n + 3) ion-icon {
+        color: #047857;
+        background: #d1fae5;
+        box-shadow: 0 4px 10px rgba(4, 120, 87, 0.14);
+        animation: af-pin-bounce 2.2s ease-in-out infinite;
+      }
+      .about-facts li:nth-child(4n + 4) ion-icon {
+        color: #6d28d9;
+        background: #ede9fe;
+        box-shadow: 0 4px 10px rgba(109, 40, 217, 0.14);
+        animation: af-float 3s ease-in-out infinite;
+      }
+      @keyframes af-float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-4px) rotate(-5deg); }
+      }
+      @keyframes af-pulse {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        25% { transform: scale(1.12) rotate(6deg); }
+        50% { transform: scale(1) rotate(-4deg); }
+        75% { transform: scale(1.08) rotate(3deg); }
+      }
+      @keyframes af-pin-bounce {
+        0%, 60%, 100% { transform: translateY(0); }
+        20% { transform: translateY(-6px); }
+        40% { transform: translateY(-2px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .about-facts ion-icon {
+          animation: none !important;
+        }
       }
       .about-facts strong {
         color: #0f172a;

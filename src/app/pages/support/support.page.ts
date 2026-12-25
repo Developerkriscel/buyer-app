@@ -281,7 +281,7 @@ const FAQS: Array<{ question: string; answer: string }> = [
         line-height: 1.35;
       }
 
-      /* "Escalate": a problem with the sales person, saved as a complaint, then a call. */
+                  /* "Escalate": a problem with the sales person, saved as a complaint, then emailed. */
       .sp-escalate {
         margin-top: 14px;
         border-color: #fed7aa;
@@ -563,8 +563,7 @@ const FAQS: Array<{ question: string; answer: string }> = [
             Escalate to MD
           </h2>
           <p>
-            Not happy with your sales person? Tell MD directly.
-            {{ contact().byEmail ? 'We save your escalation and email it to MD.' : 'We save your escalation.' }}
+            Our conscience deserves attention. Escalate your concerns directly to the MD.
           </p>
 
           @switch (escalation()) {
@@ -574,10 +573,15 @@ const FAQS: Array<{ question: string; answer: string }> = [
             @case ('sent') {
               <div class="sp-form">
                 <p class="sp-message success" role="status">
-                  Escalation {{ ticketId() }} {{ contact().byEmail ? 'emailed' : 'sent' }} to {{ contact().name }}. Track it under
+                  Escalation {{ ticketId() }} {{ contact().byEmail ? 'emailed' : 'saved for' }} {{ contact().name }}.
+                  @if (!contact().byEmail && contactEmail()) {
+                    Send it by email below, or track it under
+                  } @else {
+                    Track it under
+                  }
                   <a routerLink="/complaints">Complaints</a>.
                 </p>
-                <ng-container *ngTemplateOutlet="callButton" />
+                @if (contactEmail()) { <ng-container *ngTemplateOutlet="emailButton" /> }
                 <button type="button" class="sp-button plain" (click)="openEscalation()">Escalate another issue</button>
               </div>
             }
@@ -618,15 +622,15 @@ const FAQS: Array<{ question: string; answer: string }> = [
                 </div>
                 @if (error()) {
                   <p class="sp-message error" role="alert">{{ error() }}</p>
-                  @if (contact().phone) { <ng-container *ngTemplateOutlet="callButton" /> }
+                  @if (contactEmail()) { <ng-container *ngTemplateOutlet="emailButton" /> }
                 }
                 <div class="sp-actions">
                   <button type="submit" class="sp-button" [disabled]="busy()">
                     @if (busy()) {
                       <ion-spinner name="crescent" />
                     } @else {
-                      <ion-icon name="call" aria-hidden="true" />
-                      {{ contact().phone ? 'Escalate & call ' + contact().name : 'Send escalation' }}
+                      <ion-icon name="mail" aria-hidden="true" />
+                      {{ 'Escalate to ' + contact().name }}
                     }
                   </button>
                   <button type="button" class="sp-button plain" [disabled]="busy()" (click)="escalation.set('closed')">Cancel</button>
@@ -636,10 +640,10 @@ const FAQS: Array<{ question: string; answer: string }> = [
           }
         </section>
 
-        <ng-template #callButton>
-          <a class="sp-contact-button" [href]="'tel:' + dialable(contact().phone)">
-            <span class="sp-contact-icon"><ion-icon name="call" aria-hidden="true" /></span>
-            <span class="sp-contact-text"><strong>Call {{ contact().name }}</strong><span>{{ contact().phone }}</span></span>
+        <ng-template #emailButton>
+          <a class="sp-contact-button" [href]="escalationMailto(ticketId())">
+            <span class="sp-contact-icon"><ion-icon name="mail" aria-hidden="true" /></span>
+            <span class="sp-contact-text"><strong>Email {{ contact().name }}</strong><span>{{ contactEmail() }}</span></span>
             <ion-icon class="sp-chevron" name="chevron-forward-outline" aria-hidden="true" />
           </a>
         </ng-template>
@@ -677,7 +681,7 @@ export class SupportPage {
 
   readonly reasons = ESCALATION_REASONS;
   /** Who escalations go to, from the API's settings. */
-  contact = signal<EscalationContact>({ name: 'Jattin sir', phone: '' });
+  contact = signal<EscalationContact>({ name: 'MD', phone: '', email: '' });
   escalation = signal<'closed' | 'form' | 'sent'>('closed');
   reason = signal('');
   salesPerson = signal('');
@@ -708,10 +712,11 @@ export class SupportPage {
     this.salesPerson.set('');
     this.details.set('');
     this.error.set('');
+    this.ticketId.set('');
     this.escalation.set('form');
   }
 
-  /** Saves the escalation, then opens the phone's dialler on the escalation number. */
+  /** Saves the escalation, and emails the MD directly via SMTP or opens the buyer's email app pre-filled. */
   async escalate() {
     if (!this.reason()) return this.error.set('Choose what the problem is.');
     if (this.details().trim().length < 10) return this.error.set('Tell us what happened, in at least 10 characters.');
@@ -724,8 +729,9 @@ export class SupportPage {
       this.useContact(res.contact);
       this.ticketId.set(res.ticketId);
       this.escalation.set('sent');
-      const phone = this.dialable(this.contact().phone);
-      if (phone) window.location.href = `tel:${phone}`;
+      if (!this.contact().byEmail && this.contactEmail()) {
+        window.location.href = this.escalationMailto(res.ticketId);
+      }
     } catch (error) {
       const contact = error instanceof HttpErrorResponse ? error.error?.contact : null;
       if (contact) this.useContact(contact);
@@ -735,10 +741,32 @@ export class SupportPage {
     }
   }
 
+  contactEmail() {
+    return this.contact().email || this.email();
+  }
+
+  escalationMailto(ticket?: string) {
+    const address = this.contactEmail();
+    if (!address) return '#';
+    const subjectParts = ['Escalation'];
+    if (ticket) subjectParts.push(ticket);
+    if (this.reason()) subjectParts.push(`- ${this.reason()}`);
+    const lines = [
+      `${this.contact().name},`,
+      '',
+      ticket ? `Ticket: ${ticket}` : '',
+      this.reason() ? `Problem: ${this.reason()}` : '',
+      this.salesPerson().trim() ? `Sales person: ${this.salesPerson().trim()}` : '',
+      this.details().trim() ? `\nWhat happened:\n${this.details().trim()}` : ''
+    ].filter((line, idx) => line !== '' || idx === 1);
+    return `mailto:${encodeURIComponent(address)}?subject=${encodeURIComponent(subjectParts.join(' '))}&body=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
   private useContact(contact: Partial<EscalationContact>) {
     this.contact.set({
-      name: String(contact.name || '').trim() || 'Jattin sir',
+      name: String(contact.name || '').trim() || 'MD',
       phone: String(contact.phone || '').trim(),
+      email: String(contact.email || '').trim(),
       byEmail: contact.byEmail === true
     });
   }

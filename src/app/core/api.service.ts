@@ -175,12 +175,20 @@ export interface BuyerDocuments {
   receipts: { id: number; number: string; date: string; amount: number; method: string; invoiceNumber: string | null }[];
 }
 
-/** Who sales person escalations go to (public settings), and the number the app dials. */
+/** Who sales person escalations go to (public settings). */
 export interface EscalationContact {
   name: string;
   phone: string;
-  /** Whether escalations are also emailed to them (the server has email set up). */
+  email?: string;
+  /** Whether escalations are also emailed to them automatically (the server has email set up). */
   byEmail?: boolean;
+}
+
+export interface ContactChangePending {
+  maskedTarget: string;
+  expiresIn: number;
+  resendIn: number;
+  delivered: boolean;
 }
 
 /** How far a first-time registration has got, as the server sees it. */
@@ -193,6 +201,14 @@ export interface RegistrationState {
   otp?: { expiresIn: number; resendIn: number; emailed: boolean };
   /** The code itself, only from a test server that cannot send email. */
   devOtp?: string;
+  /** Whether the current registered email and mobile number were OTP-verified in this session. */
+  contactVerified?: { email: boolean; mobile: boolean };
+  /** Whether email/SMS OTP providers are configured on the server. */
+  delivery?: { email: boolean; sms: boolean };
+  /** Pending OTP-based email change request, if any (never contains the OTP). */
+  emailChange?: ContactChangePending;
+  /** Pending OTP-based mobile change request, if any (never contains the OTP). */
+  mobileChange?: ContactChangePending;
 }
 
 /** Admin Panel sections (server/content.js). */
@@ -347,8 +363,44 @@ export class ApiService {
   verifyRegistrationOtp(registrationToken: string, code: string) {
     return this.http.post<RegistrationState>('/api/auth/registration/otp/verify', { registrationToken, code });
   }
-  register(payload: { registrationToken: string; password: string }) {
-    return this.http.post<{ ok: boolean; email: string; message: string }>('/api/auth/register', payload);
+  sendEmailChangeOtp(registrationToken: string, email: string) {
+    return this.http.post<RegistrationState>('/api/auth/registration/email/otp/send', { registrationToken, email });
+  }
+  verifyEmailChangeOtp(registrationToken: string, code: string) {
+    return this.http.post<RegistrationState>('/api/auth/registration/email/otp/verify', { registrationToken, code });
+  }
+  sendMobileChangeOtp(registrationToken: string, mobile: string) {
+    return this.http.post<RegistrationState>('/api/auth/registration/mobile/otp/send', { registrationToken, mobile });
+  }
+  verifyMobileChangeOtp(registrationToken: string, code: string) {
+    return this.http.post<RegistrationState>('/api/auth/registration/mobile/otp/verify', { registrationToken, code });
+  }
+  cancelContactChange(registrationToken: string, channel: 'email' | 'mobile') {
+    return this.http.post<RegistrationState>('/api/auth/registration/contact-change/cancel', { registrationToken, channel });
+  }
+  prepareRegistrationBiometric(registrationToken: string, publicKey?: string) {
+    return this.http.post<{ id: string; secret: string; device: string; platform: string }>(
+      '/api/auth/register/biometric/prepare',
+      { registrationToken, ...(publicKey ? { publicKey } : {}) }
+    );
+  }
+  cancelRegistrationBiometric(registrationToken: string) {
+    return this.http.delete<{ ok: boolean }>('/api/auth/register/biometric', { body: { registrationToken } });
+  }
+  register(payload: {
+    registrationToken: string;
+    password?: string;
+    pin?: string;
+    biometricId?: string;
+    biometricSecret?: string;
+  }) {
+    return this.http.post<{
+      ok: boolean;
+      userId: number;
+      email: string;
+      methods: { password: boolean; pin: boolean; pinLength: number | null; biometric: boolean };
+      message: string;
+    }>('/api/auth/register', payload);
   }
   forgot(email: string) {
     return this.http.post<any>('/api/auth/forgot-password', { email });

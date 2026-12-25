@@ -149,3 +149,254 @@
   color: var(--ion-color-success);
   font-size: 72px;
 }
+
+.detail-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail-value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.detail-value-row dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.detail-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--bc-primary);
+  font: inherit;
+  font-size: var(--bc-fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-chip ion-icon {
+  font-size: 13px;
+}
+
+.edit-chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #d1fae5;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.verified-badge ion-icon {
+  font-size: 13px;
+}
+
+.contact-edit-card {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.contact-edit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.contact-edit-head strong {
+  font-size: var(--bc-fs-sm);
+  color: var(--bc-ink);
+}
+
+.contact-edit-note {
+  margin: 0;
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-xs);
+  line-height: 1.4;
+}
+
+.contact-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.contact-edit-actions .primary-button,
+.contact-edit-actions .back-button {
+  flex: 1 1 130px;
+  height: 44px;
+  font-size: var(--bc-fs-sm);
+}
+
+.contact-edit-msg {
+  margin: 0;
+  font-size: var(--bc-fs-xs);
+}
+
+.contact-edit-msg.success {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #d1fae5;
+  color: #047857;
+}
+
+.contact-edit-msg.error {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.auth-method-card {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  background: #f8fafc;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.auth-method-card.enabled {
+  border-color: #10b981;
+  background: #f0fdf4;
+}
+
+.auth-method-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-method-head strong {
+  color: var(--bc-ink);
+  font-size: var(--bc-fs-md);
+}
+
+.optional-tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.auth-method-sub {
+  margin: 0;
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-xs);
+  line-height: 1.4;
+}
+
+.strength-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.strength-track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.strength-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.strength-weak { background: #ef4444; }
+.strength-fair { background: #f59e0b; }
+.strength-strong { background: #10b981; }
+
+.strength-label {
+  font-size: var(--bc-fs-xs);
+  font-weight: 700;
+  color: var(--bc-muted);
+}
+
+.pin-length-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pin-length-toggle button {
+  height: 38px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: var(--bc-fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pin-length-toggle button.active {
+  border-color: var(--bc-primary);
+  background: #eff6ff;
+  color: var(--bc-primary);
+}
+
+.bio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bio-button ion-icon {
+  font-size: 20px;
+}
+
+.auth-summary {
+  margin: 4px 4px 12px;
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-xs);
+  text-align: center;
+}
+
+.auth-summary.ready {
+  color: #047857;
+}

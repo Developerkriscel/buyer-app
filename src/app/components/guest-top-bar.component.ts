@@ -343,7 +343,7 @@ const LINKS: GuestLink[] = [
         [attr.aria-expanded]="open()"
         (click)="show()"
       >
-        <ion-icon name="menu-outline" aria-hidden="true" />
+        <span class="kk-hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
       <span class="guest-chip"><ion-icon name="person-circle-outline" aria-hidden="true" />Guest</span>
       <nav class="inline-nav" aria-label="Main">

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonSpinner } from '@ionic/angular';
 import { PoweredByComponent } from '../../components/powered-by.component';
 import { AuthService } from '../../core/auth.service';
+import { COUNTRY_CODES, joinPhoneNumber } from '../../core/country-codes';
 import { ApiService } from '../../core/api.service';
 import { apiErrorMessage } from '../../core/http-error';
 
@@ -65,11 +66,21 @@ import { apiErrorMessage } from '../../core/http-error';
               </label>
 
               <label class="field">
-                <ion-icon name="call-outline" />
+                <select
+                  class="cc-select"
+                  name="countryCode"
+                  aria-label="Country code"
+                  [(ngModel)]="countryCode"
+                >
+                  @for (c of countryCodes; track c.iso) {
+                    <option [value]="c.code">{{ c.flag }} {{ c.code }}</option>
+                  }
+                </select>
                 <input
                   type="tel"
                   name="mobile"
-                  autocomplete="tel"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
                   placeholder="Mobile Number"
                   aria-label="Mobile Number"
                   [(ngModel)]="mobile"
@@ -111,6 +122,8 @@ export class GuestRegisterPage {
   private api = inject(ApiService);
   private router = inject(Router);
 
+  countryCodes = COUNTRY_CODES;
+  countryCode = '+91';
   fullName = '';
   email = '';
   mobile = '';
@@ -121,7 +134,7 @@ export class GuestRegisterPage {
   async submit() {
     const full_name = this.fullName.trim();
     const email = this.email.trim();
-    const mobile = this.mobile.trim();
+    const mobile = joinPhoneNumber(this.countryCode, this.mobile);
     const company = this.company.trim();
 
     if (!full_name || !email || !mobile || !company) {

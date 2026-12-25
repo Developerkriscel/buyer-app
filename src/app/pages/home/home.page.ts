@@ -134,25 +134,65 @@ const CAMPAIGN_KINDS: Record<string, string> = {
       <ion-content class="drawer-content">
         <nav class="drawer-nav" aria-label="Main menu">
           <span class="drawer-heading">SHOP</span>
-          <a class="drawer-link" routerLink="/tabs/home" (click)="closeMenu()"><ion-icon name="home-outline" />Home</a>
-          <a class="drawer-link" routerLink="/tabs/catalog" (click)="closeMenu()"><ion-icon name="storefront-outline" />Product</a>
-          <a class="drawer-link drawer-link-featured" routerLink="/tabs/offers" (click)="closeMenu()"><ion-icon name="sparkles-outline" /><span>Exclusive offers</span></a>
+          <a class="drawer-link dl-blue" routerLink="/tabs/home" (click)="closeMenu()"><ion-icon name="home-outline" />Home</a>
+          <a class="drawer-link dl-indigo" routerLink="/tabs/catalog" (click)="closeMenu()">
+            <svg class="drawer-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <!-- Grocery bag body with zigzag top -->
+              <path d="M18 32 L22 29 L26 32 L30 29 L34 32 L38 29 L42 32 L46 29 L50 32 V55 A3 3 0 0 1 47 58 H21" />
+              <line x1="42" y1="32" x2="42" y2="58" stroke-width="2.4" />
+              <line x1="18" y1="32" x2="18" y2="41" />
+              <!-- Milk carton -->
+              <path d="M27 29 V16 L32 10 H41 L46 16 V22" />
+              <path d="M32 10 V5 H41 V10" />
+              <line x1="27" y1="16" x2="42" y2="16" stroke-width="2.4" />
+              <!-- Baguette -->
+              <path d="M40 30 L48 8 C50 3 56 4 56 10 L49 31" />
+              <line x1="48" y1="14" x2="52" y2="15" stroke-width="2.4" />
+              <line x1="46" y1="21" x2="50" y2="22" stroke-width="2.4" />
+              <!-- Carrot & leafy greens -->
+              <path d="M19 30 C14 25 14 19 19 19 C22 19 25 23 26 28" />
+              <path d="M17 19 L13 13 M20 18 L18 11" stroke-width="2.4" />
+              <path d="M22 20 C19 14 22 6 26 9 C29 5 33 8 30 14" stroke-width="2.4" />
+              <!-- Apple bottom left -->
+              <path d="M13 43 C9 43 6 47 7 52 C8 57 11 59 13.5 58 C16 59 19 57 20 52 C21 47 18 43 14 43 Z" />
+              <path d="M13.5 43 C13.5 40 12 38.5 10 38.5" stroke-width="2.4" />
+            </svg>
+            Product
+          </a>
+          <a class="drawer-link drawer-link-featured dl-orange" routerLink="/tabs/offers" (click)="closeMenu()"><ion-icon name="sparkles-outline" /><span>Exclusive offers</span></a>
 
           <span class="drawer-heading">ORDERS & SUPPORT</span>
          
-          <a class="drawer-link" routerLink="/invoices" (click)="closeMenu()"><ion-icon name="receipt-outline" />Invoices and payments</a>
-          <a class="drawer-link" routerLink="/enquiries" (click)="closeMenu()"><ion-icon name="chatbubbles-outline" />Enquiries</a>
-          <a class="drawer-link" routerLink="/complaints" (click)="closeMenu()"><ion-icon name="alert-circle-outline" />Complaints</a>
-          <a class="drawer-link" routerLink="/notifications" (click)="closeMenu()"><ion-icon name="notifications-outline" />Notifications</a>
+          <a class="drawer-link dl-emerald" routerLink="/invoices" (click)="closeMenu()"><ion-icon name="receipt-outline" />Invoices and payments</a>
+          <a class="drawer-link dl-cyan" routerLink="/enquiries" (click)="closeMenu()"><ion-icon name="chatbubbles-outline" />Enquiries</a>
+          <a class="drawer-link dl-rose" routerLink="/complaints" (click)="closeMenu()">
+            <svg class="drawer-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M36 9 A24 24 0 0 0 11 26" />
+              <polyline points="7,21 11,26 16,23" />
+              <path d="M51 45 A24 24 0 0 0 54 25" />
+              <polyline points="49,29 54,25 58,30" />
+              <path d="M40 5 H57 A2 2 0 0 1 59 7 V16 A2 2 0 0 1 57 18 H48 L43 22 V18 H40 A2 2 0 0 1 38 16 V7 A2 2 0 0 1 40 5 Z" stroke-width="2.4" />
+              <line x1="43" y1="10" x2="54" y2="10" stroke-width="2.2" />
+              <line x1="43" y1="14" x2="50" y2="14" stroke-width="2.2" />
+              <path d="M23 27 C23 20 27 16 33 16 C39 16 43 20 43 27" />
+              <path d="M23 27 C26 26 29 24 33 22 C36 24 39 26 43 27" />
+              <path d="M23 27 V31 C23 36 27 40 33 40 C39 40 43 36 43 31 V27" />
+              <path d="M43 31 V36 H34" stroke-width="2.4" />
+              <path d="M18 52 L21 46 C23 44 26 43 33 43 C40 43 43 44 45 46 L48 52 Z" />
+              <path d="M10 35 L15 39 L12.5 42 C14.5 45.5 18 49 21.5 51 L24.5 48.5 L28.5 53.5 L24.5 57.5 C21 60.5 14 57 9 50 C4.5 43.5 5.5 38.5 10 35 Z" fill="currentColor" stroke="none" />
+            </svg>
+            Complaints
+          </a>
+          <a class="drawer-link dl-amber" routerLink="/notifications" (click)="closeMenu()"><ion-icon name="notifications-outline" />Notifications</a>
 
           <span class="drawer-heading">INSIGHTS</span>
-          <a class="drawer-link" routerLink="/analytics" (click)="closeMenu()"><ion-icon name="stats-chart-outline" />Analytics</a>
+          <a class="drawer-link dl-violet" routerLink="/analytics" (click)="closeMenu()"><ion-icon name="stats-chart-outline" />Analytics</a>
 
           <span class="drawer-heading">ACCOUNT</span>
-          <a class="drawer-link" routerLink="/tabs/profile" (click)="closeMenu()"><ion-icon name="person-outline" />Profile</a>
-          <a class="drawer-link" routerLink="/account" (click)="closeMenu()"><ion-icon name="card-outline" />Account details</a>
-          <a class="drawer-link" routerLink="/help" (click)="closeMenu()"><ion-icon name="help-circle-outline" />Help & support</a>
-          <button class="drawer-link drawer-logout" type="button" (click)="auth.logout()"><ion-icon name="log-out-outline" />Log out</button>
+          <a class="drawer-link dl-blue" routerLink="/tabs/profile" (click)="closeMenu()"><ion-icon name="person-outline" />Profile</a>
+          <a class="drawer-link dl-teal" routerLink="/account" (click)="closeMenu()"><ion-icon name="card-outline" />Account details</a>
+          <a class="drawer-link dl-indigo" routerLink="/help" (click)="closeMenu()"><ion-icon name="help-circle-outline" />Help & support</a>
+          <button class="drawer-link drawer-logout dl-red" type="button" (click)="auth.logout()"><ion-icon name="log-out-outline" />Log out</button>
         </nav>
       </ion-content>
     </ion-menu>
@@ -167,7 +207,7 @@ const CAMPAIGN_KINDS: Record<string, string> = {
         <header class="shop-header">
           <div class="search-row">
             <button class="header-action menu-trigger" type="button" aria-label="Open menu" (click)="openMenu()">
-              <ion-icon name="menu-outline" />
+              <span class="kk-hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
             </button>
             <!-- One white bar: the search field, and the camera to enquire with a photo. -->
             <div class="search-box">
@@ -290,8 +330,72 @@ const CAMPAIGN_KINDS: Record<string, string> = {
             </div>
             <nav class="quick-grid" aria-labelledby="quick-title">
               @for (link of quickLinks; track link.path) {
-                <a class="quick-card" [routerLink]="link.path">
-                  <span [class]="'quick-icon quick-' + link.tone"><ion-icon [name]="link.icon" aria-hidden="true" /></span>
+                <a [class]="'quick-card quick-card-' + link.tone" [routerLink]="link.path">
+                  <span [class]="'quick-icon quick-' + link.tone">
+                    @if (link.icon === 'container-crane') {
+                      <svg class="quick-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="32" y1="3" x2="32" y2="9" />
+                        <circle cx="32" cy="12" r="3" />
+                        <path d="M32 15v2.5a3.5 3.5 0 1 1-3.5 3.5" />
+                        <line x1="32" y1="22" x2="10" y2="33" />
+                        <line x1="32" y1="22" x2="21" y2="30" />
+                        <line x1="32" y1="22" x2="43" y2="30" />
+                        <line x1="32" y1="22" x2="54" y2="33" />
+                        <polygon points="7,35 21,31 21,55 7,51" fill="currentColor" stroke="none" />
+                        <line x1="14" y1="33" x2="14" y2="53" stroke="#2563eb" stroke-width="1.8" />
+                        <line x1="10.8" y1="40" x2="10.8" y2="46" stroke="#2563eb" stroke-width="1.8" />
+                        <line x1="17.2" y1="40" x2="17.2" y2="46" stroke="#2563eb" stroke-width="1.8" />
+                        <polygon points="21,31 58,36 58,51 21,55" />
+                        <line x1="27" y1="35" x2="27" y2="51" />
+                        <line x1="33" y1="35.6" x2="33" y2="50.5" />
+                        <line x1="39" y1="36.2" x2="39" y2="50" />
+                        <line x1="45" y1="36.8" x2="45" y2="49.3" />
+                        <line x1="51" y1="37.4" x2="51" y2="48.8" />
+                      </svg>
+                    } @else if (link.icon === 'ledger-book') {
+                      <svg class="quick-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <!-- Spine and front cover -->
+                        <path d="M16 11 L43 6 L53 43 L26 51 C20 52 16 49 14 44 L8 22 C7 16 10 12 16 11 Z" />
+                        <path d="M17 11 L26 48" />
+                        <!-- Spine ribs -->
+                        <path d="M10.5 21 L18.5 19" stroke-width="2.2" />
+                        <path d="M12.5 29 L20.5 27" stroke-width="2.2" />
+                        <path d="M14.5 37 L22.5 35" stroke-width="2.2" />
+                        <!-- Front label rectangle -->
+                        <polygon points="24,18 39,15 41.5,24 26.5,27" stroke-width="2.4" />
+                        <!-- Corner accents -->
+                        <path d="M38 7 A6 6 0 0 0 44 12" stroke-width="2.2" />
+                        <path d="M47 38 A6 6 0 0 1 52 44" stroke-width="2.2" />
+                        <!-- Pages block at bottom -->
+                        <path d="M25 51 L52 43 C54 46 54 50 51 52 L28 58 C23 59 19 56 17 51" />
+                        <line x1="27" y1="53.5" x2="48" y2="47.5" stroke-width="1.7" />
+                        <!-- Ribbon bookmark -->
+                        <path d="M33 52 L35 61 L39 57.5 L42.5 60 L39.5 50" fill="currentColor" stroke-width="1.8" />
+                      </svg>
+                    } @else if (link.icon === 'complaint-support') {
+                      <svg class="quick-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <!-- Circular arrows -->
+                        <path d="M36 9 A24 24 0 0 0 11 26" />
+                        <polyline points="7,21 11,26 16,23" />
+                        <path d="M51 45 A24 24 0 0 0 54 25" />
+                        <polyline points="49,29 54,25 58,30" />
+                        <!-- Chat bubble top right -->
+                        <path d="M40 5 H57 A2 2 0 0 1 59 7 V16 A2 2 0 0 1 57 18 H48 L43 22 V18 H40 A2 2 0 0 1 38 16 V7 A2 2 0 0 1 40 5 Z" stroke-width="2.2" />
+                        <line x1="43" y1="10" x2="54" y2="10" stroke-width="2" />
+                        <line x1="43" y1="14" x2="50" y2="14" stroke-width="2" />
+                        <!-- Agent head + headset + shoulders -->
+                        <path d="M23 27 C23 20 27 16 33 16 C39 16 43 20 43 27" />
+                        <path d="M23 27 C26 26 29 24 33 22 C36 24 39 26 43 27" />
+                        <path d="M23 27 V31 C23 36 27 40 33 40 C39 40 43 36 43 31 V27" />
+                        <path d="M43 31 V36 H34" stroke-width="2.2" />
+                        <path d="M18 52 L21 46 C23 44 26 43 33 43 C40 43 43 44 45 46 L48 52 Z" />
+                        <!-- Phone handset bottom left -->
+                        <path d="M10 35 L15 39 L12.5 42 C14.5 45.5 18 49 21.5 51 L24.5 48.5 L28.5 53.5 L24.5 57.5 C21 60.5 14 57 9 50 C4.5 43.5 5.5 38.5 10 35 Z" fill="currentColor" stroke="none" />
+                      </svg>
+                    } @else {
+                      <ion-icon [name]="link.icon" aria-hidden="true" />
+                    }
+                  </span>
                   <span class="quick-label">{{ link.label }}</span>
                 </a>
               }
@@ -435,7 +539,7 @@ const CAMPAIGN_KINDS: Record<string, string> = {
           <section class="account-strip">
             <div class="account-icon"><ion-icon name="receipt-outline" /></div>
             <div>
-              <span class="section-eyebrow">ACCOUNT SNAPSHOT</span>
+              <span class="section-eyebrow">Business Dashboard</span>
               <strong>{{ dashboard()?.stats?.orders || 0 }} orders · {{ dashboard()?.stats?.invoices || 0 }} invoices</strong>
             </div>
             <a routerLink="/invoices" aria-label="View invoices"><ion-icon name="chevron-forward-outline" /></a>
@@ -453,12 +557,12 @@ export class HomePage {
 
   /** Quick Access cards, in order. Every icon is registered in app.component.ts. */
   readonly quickLinks = [
-    { label: 'Total Containers', path: '/containers', icon: 'boat-outline', tone: 'blue' },
+    { label: 'Total Containers', path: '/containers', icon: 'container-crane', tone: 'blue' },
     { label: 'Orders', path: '/orders', icon: 'cube-outline', tone: 'indigo' },
     { label: 'Order Updates', path: '/order-updates', icon: 'time-outline', tone: 'amber' },
-    { label: 'Shipment', path: '/shipments', icon: 'navigate-outline', tone: 'cyan' },
-    { label: 'Documents', path: '/documents', icon: 'document-text-outline', tone: 'green' },
-    { label: 'Complaints', path: '/complaints', icon: 'alert-circle-outline', tone: 'rose' }
+    { label: 'Shipment', path: '/shipments', icon: 'boat-outline', tone: 'cyan' },
+    { label: 'Documents', path: '/documents', icon: 'ledger-book', tone: 'green' },
+    { label: 'Complaints', path: '/complaints', icon: 'complaint-support', tone: 'rose' }
   ];
 
   dashboard = signal<HomeDashboard | null>(null);

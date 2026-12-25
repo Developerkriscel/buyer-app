@@ -80,7 +80,7 @@ const LIST_TITLES: Record<ContainerStatusFilter, string> = {
         <app-breadcrumbs [items]="crumbs" />
         <header class="ct-intro">
           <h1>Container Tracking</h1>
-          <p>Every container on your orders, from booking to delivery.</p>
+          <p>From booking to delivery stay updated</p>
         </header>
 
         @if (!list()) {

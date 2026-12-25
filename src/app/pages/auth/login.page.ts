@@ -76,10 +76,10 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
                     type="password"
                     name="pin"
                     inputmode="numeric"
-                    maxlength="4"
+                    maxlength="6"
                     autocomplete="off"
-                    placeholder="4-digit PIN"
-                    aria-label="4-digit PIN"
+                    placeholder="4 or 6-digit PIN"
+                    aria-label="4 or 6-digit PIN"
                     [(ngModel)]="pin"
                   />
                 </label>
@@ -125,7 +125,7 @@ const LOGIN_METHOD_KEY = 'bc_login_method';
               </button>
               @if (fingerprintOn()) {
                 <button type="button" class="fingerprint-button" [disabled]="busy()" (click)="signInWithFingerprint()">
-                  <ion-icon name="finger-print-outline" /> Login with fingerprint
+                  <ion-icon name="finger-print-outline" /> Login with Fingerprint / Face ID
                 </button>
               }
               <!-- Admin Login is with the password only: staff have no Security PIN or fingerprint sign-in. -->
@@ -248,22 +248,31 @@ export class LoginPage {
       );
       return;
     }
-    if (withPin && !/^\d{4}$/.test(this.pin)) {
-      this.error.set('Your PIN is 4 digits.');
+    if (withPin && !/^\d{4}$|^\d{6}$/.test(this.pin)) {
+      this.error.set('Enter your 4 or 6-digit PIN.');
       return;
     }
     this.error.set('');
     this.busy.set(true);
+    let res;
     try {
-      const res = withPin
+      res = withPin
         ? await this.auth.loginWithPin(identifier, this.pin).toPromise()
         : await this.auth.login(identifier, this.password).toPromise();
       if (this.remember) localStorage.setItem(REMEMBERED_ID_KEY, identifier);
       else localStorage.removeItem(REMEMBERED_ID_KEY);
       localStorage.setItem(LOGIN_METHOD_KEY, withPin ? 'pin' : 'password');
-      await this.router.navigateByUrl(this.auth.homeForRole(res?.user.role));
     } catch (e) {
       this.error.set(apiErrorMessage(e, 'Sign in failed'));
+      this.busy.set(false);
+      return;
+    }
+    try {
+      await this.router.navigateByUrl(this.auth.homeForRole(res?.user.role));
+    } catch (navErr) {
+      console.error('Navigation after login failed:', navErr);
+      window.location.hash = `#${this.auth.homeForRole(res?.user.role)}`;
+      window.location.reload();
     } finally {
       this.busy.set(false);
     }

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonSpinner, IonTitle, IonToolbar, ToastController } from '@ionic/angular';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { COUNTRY_CODES, joinPhoneNumber, splitPhoneNumber } from '../../core/country-codes';
 import { apiErrorMessage } from '../../core/http-error';
 
 @Component({
@@ -24,10 +25,19 @@ import { apiErrorMessage } from '../../core/http-error';
           <label class="pf-field">
             <span>Mobile number</span>
             <div class="pf-prefixed">
-              <b>+91</b>
-              <input name="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" [(ngModel)]="mobile" />
+              <select
+                class="cc-select"
+                name="countryCode"
+                aria-label="Country code"
+                [(ngModel)]="countryCode"
+              >
+                @for (c of countryCodes; track c.iso) {
+                  <option [value]="c.code">{{ c.flag }} {{ c.code }}</option>
+                }
+              </select>
+              <input name="mobile" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="Mobile number" [(ngModel)]="mobile" />
             </div>
-            <small>10 digits, without +91.</small>
+            <small>Select your country code and enter your mobile number.</small>
           </label>
           <label class="pf-field">
             <span>Delivery address</span>
@@ -47,7 +57,7 @@ import { apiErrorMessage } from '../../core/http-error';
           <div class="pf-row static"><span class="pf-text"><span class="pf-sub">GST number</span><span class="pf-title">{{ buyer()?.gst || 'Not on file' }}</span></span></div>
           <div class="pf-row static"><span class="pf-text"><span class="pf-sub">Buyer Code</span><span class="pf-title">{{ buyer()?.buyerCode }}</span></span></div>
         </section>
-        <p class="pf-intro">These come from your account with Krishna Overseas. If something is wrong, ask us to correct it.</p>
+        <p class="pf-intro">Address details reflect your registered account information with Krishna Overseas Inc. For any corrections or updates, kindly contact our team.</p>
 
         @if (correctionOpen()) {
           <form class="pf-card padded" (ngSubmit)="sendCorrection()">
@@ -74,7 +84,10 @@ export class AccountPage {
   auth = inject(AuthService);
   buyer = computed(() => this.auth.user()?.buyer ?? null);
 
-  mobile = (this.auth.user()?.buyer?.mobile || '').replace(/\D/g, '').slice(-10);
+  countryCodes = COUNTRY_CODES;
+  private initialPhone = splitPhoneNumber(this.auth.user()?.buyer?.mobile || '');
+  countryCode = this.initialPhone.dialCode;
+  mobile = this.initialPhone.national;
   address = this.auth.user()?.buyer?.address || '';
   correction = '';
   // Signals, so the screen updates when async work finishes (the app runs without zone.js).
@@ -85,9 +98,9 @@ export class AccountPage {
   correctionError = signal('');
 
   async save() {
-    const mobile = this.mobile.replace(/\D/g, '');
-    if (mobile.length !== 10) {
-      this.error.set('Enter a 10-digit mobile number.');
+    const mobile = joinPhoneNumber(this.countryCode, this.mobile);
+    if (!/^\+\d{7,15}$/.test(mobile)) {
+      this.error.set('Enter a valid mobile number (7 to 15 digits total).');
       return;
     }
     if (!this.address.trim()) {

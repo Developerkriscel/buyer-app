@@ -359,6 +359,64 @@ ion-tab-button {
   gap: 10px;
 }
 
+/* App-wide font pairing: Sora (headings), Outfit (body), Urbanist (labels/captions). */
+h1,
+h2,
+h3,
+ion-title,
+.section-heading h2 {
+  font-family: var(--bc-font-display);
+}
+
+small,
+.section-eyebrow,
+.drawer-heading,
+.promo-eyebrow {
+  font-family: var(--bc-font-sub);
+}
+
 .form-stack ion-item {
   margin-bottom: 8px;
+}
+
+/* Static black 3-bar hamburger menu icon (Buyer Home, Guest Top Bar, Admin Top Bar). */
+.kk-hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 22px;
+  height: 20px;
+}
+
+.kk-hamburger i {
+  display: block;
+  width: 22px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #0f172a;
+}
+
+/* Shared inline country-code dropdown for all phone number inputs. */
+.cc-select {
+  flex: 0 0 auto;
+  max-width: 108px;
+  height: 36px;
+  padding: 0 6px;
+  margin-right: 6px;
+  border: 0;
+  border-right: 1px solid #cbd5e1;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.cc-select:disabled {
+  opacity: 0.6;
+  cursor: default;
 }

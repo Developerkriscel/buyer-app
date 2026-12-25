@@ -44,6 +44,98 @@
 
 .department-art ion-icon {
   font-size: 19px;
+  will-change: transform;
+}
+
+.department-card:not(.brand-card) .brand-photo {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: cat-sparkle 2.4s ease-in-out infinite;
+  }
+}
+
+/* Tint black line-art Commodities icon to match the soft cyan category badges. */
+.department-card:not(.brand-card) .brand-photo:has(img[src*='commodities.png']) {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #cffafe, #a5f3fc);
+  overflow: hidden;
+
+  img {
+    filter: brightness(0) saturate(100%) invert(34%) sepia(83%) saturate(850%) hue-rotate(155deg) brightness(92%) contrast(94%);
+  }
+}
+
+/* Tint black line-art Spiritual mandala icon to rich indigo inside soft lavender circle. */
+.department-card:not(.brand-card) .brand-photo:has(img[src*='spiritual.png']) {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e0e7ff, #c7d2fe);
+  overflow: hidden;
+
+  img {
+    filter: brightness(0) saturate(100%) invert(24%) sepia(86%) saturate(2250%) hue-rotate(236deg) brightness(86%) contrast(94%);
+    animation: cat-spin-soft 6s ease-in-out infinite;
+  }
+}
+
+.department-card:not(.brand-card) .department-art ion-icon {
+  animation: cat-float 2.8s ease-in-out infinite;
+}
+
+.department-card:not(.brand-card):nth-child(4n + 2) .department-art ion-icon {
+  animation: cat-spin-soft 4.2s ease-in-out infinite;
+}
+
+.department-card:not(.brand-card):nth-child(4n + 3) .department-art ion-icon {
+  animation: cat-tilt 2.6s ease-in-out infinite;
+}
+
+.department-card:not(.brand-card):nth-child(4n + 4) .department-art ion-icon {
+  animation: cat-sparkle 2.4s ease-in-out infinite;
+}
+
+.department-card:not(.brand-card):nth-child(2n) .department-art ion-icon {
+  animation-delay: -0.9s;
+}
+
+@keyframes cat-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2.5px) scale(1.08); }
+}
+
+@keyframes cat-spin-soft {
+  0%, 100% { transform: rotate(-14deg) scale(1); }
+  50% { transform: rotate(14deg) scale(1.1); }
+}
+
+@keyframes cat-tilt {
+  0%, 100% { transform: rotate(-8deg) translateY(0); }
+  50% { transform: rotate(8deg) translateY(-2px); }
+}
+
+@keyframes cat-sparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.18) rotate(8deg); }
+  60% { transform: scale(0.95) rotate(-5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .department-card .department-art ion-icon {
+    animation: none !important;
+  }
 }
 
 // The name stays on one line inside the circle; a name too long for it ends in "...".
@@ -55,23 +147,39 @@
   white-space: nowrap;
 }
 
-// ---- Our Brands: the same round tiles as the categories, as links to the catalog. ----
+// ---- Our Brands: borderless equal square logos, no circle or background, single horizontal row. ----
 .brand-card {
+  aspect-ratio: auto;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   text-decoration: none;
 }
 
-// A brand's product photo fills the small circle; brands without one show an icon like the categories.
-.brand-photo {
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-  background: #f1f5f9;
+.brand-card .department-art,
+.brand-card .brand-photo {
+  width: 68px;
+  height: 68px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+.brand-card .department-art ion-icon {
+  font-size: 32px;
+}
+
+.brand-card .brand-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 // Brand names may take two lines, so the longer ones are read in full.
@@ -84,35 +192,38 @@
   line-clamp: 2;
 }
 
-// Show Our Brands in a single horizontal row on phones (4 visible side-by-side, scrolls if more).
-.brand-section .department-grid {
+// Keep Our Brands in one single horizontal scrollable row on all screen sizes (never wrap to a second row).
+.brand-section .department-grid,
+.brand-section .brand-grid {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
-  gap: 8px;
-  overflow-x: auto;
+  align-items: flex-start;
+  gap: 10px;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  padding-bottom: 4px;
   scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
 }
 
 .brand-section .brand-card {
-  flex: 0 0 calc((100% - 24px) / 4);
+  flex: 0 0 calc((100% - 30px) / 4);
   min-width: 72px;
   max-width: 96px;
   grid-row: auto !important;
   grid-column: auto !important;
 }
 
-// From tablets up there is room for every brand: the circles wrap into rows instead of scrolling sideways
-// (hard with a mouse). The template places each circle for the phone's pages of four, hence !important.
 @media (min-width: 768px) {
-  .brand-section .department-grid {
-    grid-template-rows: none;
-    grid-template-columns: repeat(auto-fill, 92px);
-    overflow: visible;
-    scroll-snap-type: none;
+  .brand-section .department-grid,
+  .brand-section .brand-grid {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
   }
 
-  .brand-section .department-card {
+  .brand-section .brand-card {
+    flex: 0 0 92px;
     grid-row: auto !important;
     grid-column: auto !important;
   }

@@ -99,7 +99,7 @@ const SIDEBAR_FROM = '(min-width: 901px)';
               [attr.aria-expanded]="menuOpen()"
               (click)="openMenu()"
             >
-              <ion-icon name="menu-outline" aria-hidden="true" />
+              <span class="kk-hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
             </button>
           </header>
         }

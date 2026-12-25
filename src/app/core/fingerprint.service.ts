@@ -157,6 +157,63 @@ export class FingerprintService {
     }
   }
 
+  /**
+   * Enrolls native Fingerprint / Face ID during first-time registration (before the user row exists).
+   * The server issues a random device-bound credential; Android/iOS locks it behind hardware biometrics.
+   * No biometric data or templates are ever sent to or stored on the server.
+   */
+  async enrollForRegistration(registrationToken: string): Promise<FingerprintCredential> {
+    if (!Capacitor.isNativePlatform()) {
+      throw new FingerprintError('failed', 'Biometric login is only available in the Android / iOS app on a supported device.');
+    }
+    const support = await this.refreshSupport();
+    if (support === 'not-enrolled') {
+      throw new FingerprintError('failed', 'No Fingerprint or Face ID is set up on this phone. Add one in your phone settings first.');
+    }
+    if (support !== 'ready') {
+      throw new FingerprintError('failed', 'Biometric authentication is not available on this device.');
+    }
+    const credential = await firstValueFrom(
+      this.http.post<FingerprintCredential>('/api/auth/register/biometric/prepare', { registrationToken })
+    );
+    try {
+      await NativeBiometric.setCredentials({
+        server: STORE_NAME,
+        username: credential.id,
+        password: credential.secret,
+        accessControl: AccessControl.BIOMETRY_CURRENT_SET,
+        title: 'Enable Fingerprint / Face ID login',
+        negativeButtonText: 'Cancel',
+        maxAttempts: MAX_ATTEMPTS
+      });
+    } catch (error) {
+      await firstValueFrom(
+        this.http.delete('/api/auth/register/biometric', { body: { registrationToken } })
+      ).catch(() => undefined);
+      const reason = failureFrom(error, true);
+      throw new FingerprintError(
+        reason,
+        reason === 'failed' ? 'Could not enable biometric login. Please try again or skip this option.' : FAILURE_MESSAGES[reason]
+      );
+    }
+    return credential;
+  }
+
+  /** Cancels a pending biometric enrollment from registration and clears the device-bound key. */
+  async cancelRegistrationEnrollment(registrationToken: string) {
+    await firstValueFrom(
+      this.http.delete('/api/auth/register/biometric', { body: { registrationToken } })
+    ).catch(() => undefined);
+    if (Capacitor.isNativePlatform()) {
+      await NativeBiometric.deleteCredentials({ server: STORE_NAME }).catch(() => undefined);
+    }
+  }
+
+  /** Persists the local device pointer once registration commits successfully on the server. */
+  saveEnrolledRecord(id: string, userId: number, name: string) {
+    this.saveRecord({ id, userId, name });
+  }
+
   /** Clears fingerprint sign-in from this phone only, e.g. once the server no longer accepts it. */
   async forget() {
     this.saveRecord(null);

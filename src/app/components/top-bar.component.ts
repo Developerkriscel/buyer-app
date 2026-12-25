@@ -116,6 +116,37 @@ import { UpdateButtonComponent } from './update-button.component';
         font-size: 11px;
         font-weight: 700;
       }
+      .hey-word {
+        display: inline-block;
+        font-family: var(--bc-font-display);
+        transform-origin: 70% 80%;
+        background: none;
+        color: #db2777;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        animation:
+          hey-wave 2.4s ease-in-out infinite,
+          hey-colors 4s ease-in-out infinite;
+      }
+      @keyframes hey-wave {
+        0%, 60%, 100% { transform: rotate(0deg) scale(1); }
+        12% { transform: rotate(-12deg) scale(1.1); }
+        24% { transform: rotate(12deg) scale(1.14); }
+        36% { transform: rotate(-8deg) scale(1.08); }
+        48% { transform: rotate(6deg) scale(1.04); }
+      }
+      @keyframes hey-colors {
+        0%, 100% { color: #db2777; }
+        25% { color: #ec4899; }
+        50% { color: #f97316; }
+        75% { color: #65a30d; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hey-word {
+          animation: none;
+          color: #db2777;
+        }
+      }
       @media (max-width: 360px) {
         .top-bar {
           padding: 0 12px;
@@ -133,7 +164,7 @@ import { UpdateButtonComponent } from './update-button.component';
       <a class="delivery-address" routerLink="/account" aria-label="View your account">
         <ion-icon name="location" aria-hidden="true" />
         <span class="address-copy">
-          <strong>{{ welcome() }}</strong>
+          <strong><span class="hey-word">Hey</span>@if (buyerName()) {, {{ buyerName() }}}</strong>
           <span>{{ company() }}</span>
         </span>
         <ion-icon class="address-chevron" name="chevron-down-outline" aria-hidden="true" />
@@ -160,10 +191,7 @@ export class TopBarComponent {
   private auth = inject(AuthService);
   unread = inject(UnreadService);
 
-  welcome = computed(() => {
-    const name = this.auth.user()?.buyer?.name?.trim();
-    return name ? `Welcome, ${name}` : 'Welcome';
-  });
+  buyerName = computed(() => this.auth.user()?.buyer?.name?.trim() || '');
   company = computed(() => this.auth.user()?.buyer?.company || 'Your business');
 
   constructor() {

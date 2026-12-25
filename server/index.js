@@ -23,6 +23,7 @@ const {
   serverSecret
 } = require('./auth');
 const { mailConfigured, sendMail } = require('./mail');
+const { smsConfigured, sendSms } = require('./sms');
 const { streamInvoicePdf, streamReceiptPdf } = require('./pdf');
 const containerTracking = require('./containers');
 const { registerContentRoutes, VISIBLE_CATEGORIES, VISIBLE_PRODUCT, PRODUCT_BRAND_NAME, runStatus } = require('./content');
@@ -180,10 +181,23 @@ function tooManyTries(res, wait) {
 // Compared with when an account does not exist, so a wrong name takes as long to answer as a wrong password.
 let dummyPasswordHash = '';
 function passwordMatches(user, password) {
-  if (user) return bcrypt.compareSync(password, user.password_hash);
+  if (user && user.password_hash) return bcrypt.compareSync(password, user.password_hash);
   dummyPasswordHash ||= bcrypt.hashSync(crypto.randomBytes(12).toString('hex'), 10);
   bcrypt.compareSync(password, dummyPasswordHash);
   return false;
+}
+
+function pinProblem(rawPin) {
+  const pin = String(rawPin || '');
+  if (!/^\d{4}$|^\d{6}$/.test(pin)) return 'PIN must be 4 or 6 digits.';
+  if (
+    /^(\d)\1+$/.test(pin) ||
+    '0123456789'.includes(pin) ||
+    '9876543210'.includes(pin)
+  ) {
+    return 'Choose a stronger PIN (avoid repeated or sequential digits like 1111 or 1234).';
+  }
+  return '';
 }
 
 const storage = multer.diskStorage({
@@ -406,7 +420,12 @@ function publicUser(u) {
     memberSince: u.created_at,
     lastLoginAt: u.last_login_at || null,
     passwordChangedAt: u.password_changed_at || null,
+    hasPassword: !!u.password_hash,
     hasPin: !!u.pin_hash,
+    pinLength: u.pin_hash ? (u.pin_length || 4) : null,
+    hasBiometric: !!db
+      .prepare('SELECT 1 FROM fingerprint_devices WHERE user_id = ? AND revoked_at IS NULL LIMIT 1')
+      .get(u.id),
     preferences: preferencesOf(u),
     avatarUrl: u.avatar_path ? privateUploadUrl('avatars', u.avatar_path) : null
   };
@@ -759,6 +778,13 @@ function registrationState(tokenHash) {
   const challenge = db.prepare('SELECT * FROM registration_challenges WHERE token_hash = ?').get(tokenHash);
   const buyer = db.prepare('SELECT * FROM buyers WHERE id = ?').get(challenge.buyer_id);
   const step = registrationStep(challenge);
+  const seconds = (time) => Math.round((new Date(`${String(time).replace(' ', 'T')}Z`).getTime() - Date.now()) / 1000);
+  const emailVerified =
+    Boolean(challenge.contact_verified) ||
+    Boolean(challenge.email_verified_value && String(challenge.email_verified_value).toLowerCase() === String(buyer.email || '').toLowerCase());
+  const mobileVerified = Boolean(
+    challenge.mobile_verified_value && mobileMatchKey(challenge.mobile_verified_value) === mobileMatchKey(buyer.mobile)
+  );
   const state = {
     step,
     buyer: {
@@ -773,20 +799,279 @@ function registrationState(tokenHash) {
       state: buyer.state,
       country: buyer.country,
       postalCode: buyer.postal_code
+    },
+    contactVerified: {
+      email: emailVerified,
+      mobile: mobileVerified
+    },
+    delivery: {
+      email: mailConfigured() || (process.env.NODE_ENV !== 'production' && typeof globalThis.__KKONNECT_MAIL_SENDER__ === 'function'),
+      sms: smsConfigured()
     }
   };
+  const cfg = otpSettings(db);
+  for (const channel of ['email', 'mobile']) {
+    const pending = activeContactChange(tokenHash, channel);
+    if (!pending) continue;
+    const key = channel === 'email' ? 'emailChange' : 'mobileChange';
+    state[key] = {
+      maskedTarget: channel === 'email' ? halfMaskEmail(pending.new_value) : maskPhone(pending.new_value),
+      expiresIn: Math.max(0, seconds(pending.expires_at)),
+      resendIn: Math.max(0, seconds(pending.created_at) + cfg.resendCooldown),
+      delivered: channel === 'email' ? state.delivery.email : state.delivery.sms
+    };
+  }
   if (step === 'details') return state;
   state.email = buyer.email;
   const otp = step === 'email' ? activeOtp(buyer.email, 'registration') : null;
   if (otp) {
-    const seconds = (time) => Math.round((new Date(`${time.replace(' ', 'T')}Z`).getTime() - Date.now()) / 1000);
     state.otp = {
       expiresIn: Math.max(0, seconds(otp.expires_at)),
-      resendIn: Math.max(0, seconds(otp.created_at) + otpSettings(db).resendCooldown),
+      resendIn: Math.max(0, seconds(otp.created_at) + cfg.resendCooldown),
       emailed: mailConfigured()
     };
   }
   return state;
+}
+
+function normalizeEmailValue(raw) {
+  const email = String(raw || '').trim().toLowerCase();
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    throw httpError(400, 'Enter a valid email address.');
+  }
+  return email;
+}
+
+function normalizeMobileValue(raw) {
+  const cleaned = String(raw || '').trim().replace(/[\s\-()]/g, '');
+  if (!/^\+?\d{7,15}$/.test(cleaned)) {
+    throw httpError(400, 'Enter a valid mobile number (7 to 15 digits).');
+  }
+  return cleaned;
+}
+
+function mobileMatchKey(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+function contactChangeOtpHash(channel, tokenHash, newValue, code) {
+  return crypto
+    .createHmac('sha256', serverSecret())
+    .update(`contact-change:${channel}:${tokenHash}:${String(newValue).toLowerCase()}:${code}`)
+    .digest('hex');
+}
+
+function activeContactChange(tokenHash, channel) {
+  return db
+    .prepare(
+      `SELECT * FROM contact_changes
+       WHERE token_hash = ? AND channel = ? AND consumed = 0
+       ORDER BY id DESC LIMIT 1`
+    )
+    .get(tokenHash, channel);
+}
+
+function assertEmailAvailable(email, buyerId) {
+  const otherBuyer = db.prepare('SELECT id FROM buyers WHERE lower(email) = lower(?) AND id != ?').get(email, buyerId);
+  if (otherBuyer) throw httpError(409, 'This email address is already registered with another buyer account.');
+  const existingUser = db.prepare('SELECT id FROM users WHERE lower(email) = lower(?)').get(email);
+  if (existingUser) throw httpError(409, 'This email address already has an active account.');
+}
+
+function assertMobileAvailable(mobile, buyerId) {
+  const key = mobileMatchKey(mobile);
+  if (!key) throw httpError(400, 'Enter a valid mobile number.');
+  const others = db.prepare('SELECT id, mobile FROM buyers WHERE id != ?').all(buyerId);
+  if (others.some((row) => mobileMatchKey(row.mobile) === key)) {
+    throw httpError(409, 'This mobile number is already registered with another buyer account.');
+  }
+}
+
+async function sendContactChangeOtp({ req, channel }) {
+  const { challenge, buyer } = loadRegistration(req);
+  if (registrationRateLimited(req, `contact-${channel}`, 15)) {
+    throw httpError(429, 'Too many verification requests. Please try again in 15 minutes.');
+  }
+
+  const isEmail = channel === 'email';
+  const rawValue = isEmail ? req.body?.email : req.body?.mobile;
+  const newValue = isEmail ? normalizeEmailValue(rawValue) : normalizeMobileValue(rawValue);
+
+  if (isEmail) {
+    if (String(buyer.email || '').trim().toLowerCase() === newValue) {
+      throw httpError(400, 'Enter a new email address different from your registered email.');
+    }
+    assertEmailAvailable(newValue, buyer.id);
+    const hasEmailHook = process.env.NODE_ENV !== 'production' && typeof globalThis.__KKONNECT_MAIL_SENDER__ === 'function';
+    if (!mailConfigured() && !hasEmailHook) {
+      throw httpError(503, 'Email verification is not configured on this server. Please contact support.');
+    }
+  } else {
+    if (mobileMatchKey(buyer.mobile) === mobileMatchKey(newValue)) {
+      throw httpError(400, 'Enter a new mobile number different from your registered mobile number.');
+    }
+    assertMobileAvailable(newValue, buyer.id);
+    if (!smsConfigured()) {
+      throw httpError(503, 'SMS verification is not configured on this server. Please contact support.');
+    }
+  }
+
+  const cfg = otpSettings(db);
+  const last = db
+    .prepare(
+      `SELECT * FROM contact_changes
+       WHERE token_hash = ? AND channel = ?
+       ORDER BY id DESC LIMIT 1`
+    )
+    .get(challenge.token_hash, channel);
+  if (last) {
+    const elapsed = (Date.now() - new Date(`${last.created_at.replace(' ', 'T')}Z`).getTime()) / 1000;
+    if (elapsed < cfg.resendCooldown && !last.consumed) {
+      const wait = Math.ceil(cfg.resendCooldown - elapsed);
+      const err = new Error(`Please wait ${wait}s before resending OTP`);
+      err.status = 429;
+      err.payload = { retryAfter: wait };
+      throw err;
+    }
+  }
+
+  const sentLastHour = db
+    .prepare(
+      `SELECT COUNT(*) AS count FROM contact_changes
+       WHERE buyer_id = ? AND channel = ? AND created_at >= datetime('now', '-1 hour')`
+    )
+    .get(buyer.id, channel).count;
+  if (sentLastHour >= cfg.maxPerHour) {
+    throw httpError(429, 'Too many codes requested. Please try again in an hour.');
+  }
+
+  const code = generateOtp();
+  const expires = new Date(Date.now() + cfg.validityMinutes * 60 * 1000)
+    .toISOString()
+    .slice(0, 19)
+    .replace('T', ' ');
+
+  db.prepare('UPDATE contact_changes SET consumed = 1 WHERE token_hash = ? AND channel = ? AND consumed = 0').run(
+    challenge.token_hash,
+    channel
+  );
+  const { lastInsertRowid } = db
+    .prepare(
+      `INSERT INTO contact_changes(token_hash, buyer_id, channel, new_value, otp_hash, expires_at, max_attempts)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      challenge.token_hash,
+      buyer.id,
+      channel,
+      newValue,
+      contactChangeOtpHash(channel, challenge.token_hash, newValue, code),
+      expires,
+      cfg.maxAttempts
+    );
+
+  const message =
+    `Your KKonnect ${isEmail ? 'email change' : 'mobile number change'} verification code is ${code}. ` +
+    `It expires in ${cfg.validityMinutes} minutes. Never share it with anyone.`;
+
+  try {
+    if (isEmail) {
+      if (mailConfigured()) {
+        await sendMail(newValue, 'Verify your new KKonnect email address', message);
+      } else {
+        await globalThis.__KKONNECT_MAIL_SENDER__(newValue, 'Verify your new KKonnect email address', message, { otp: code });
+      }
+    } else {
+      await sendSms(newValue, message, { otp: code });
+    }
+  } catch (error) {
+    console.error(`Could not send ${channel} change verification code:`, error.message);
+    db.prepare('DELETE FROM contact_changes WHERE id = ?').run(lastInsertRowid);
+    throw httpError(
+      502,
+      isEmail
+        ? 'We could not send the verification email. Please try again in a moment.'
+        : 'We could not send the verification SMS. Please try again in a moment.'
+    );
+  }
+
+  db.prepare('UPDATE registration_challenges SET expires_at = ? WHERE token_hash = ?').run(
+    registrationExpiry(),
+    challenge.token_hash
+  );
+  return registrationState(challenge.token_hash);
+}
+
+function verifyContactChangeOtp({ req, channel }) {
+  const isEmail = channel === 'email';
+  const code = String(req.body?.code ?? '').trim();
+  if (!/^\d{6}$/.test(code)) throw httpError(400, 'Enter the 6-digit verification code.');
+
+  const { challenge, buyer } = loadRegistration(req);
+  const row = activeContactChange(challenge.token_hash, channel);
+  if (!row) throw httpError(400, 'No active verification code. Please request a new OTP.');
+
+  const expiresAt = new Date(`${row.expires_at.replace(' ', 'T')}Z`);
+  if (expiresAt < new Date()) {
+    db.prepare('UPDATE contact_changes SET consumed = 1 WHERE id = ?').run(row.id);
+    throw httpError(400, 'This OTP has expired. Please request a new one.');
+  }
+  if (row.attempts >= row.max_attempts) {
+    throw httpError(429, 'Too many incorrect attempts. Please request a new OTP.');
+  }
+
+  const given = Buffer.from(contactChangeOtpHash(channel, challenge.token_hash, row.new_value, code), 'hex');
+  const expected = Buffer.from(row.otp_hash, 'hex');
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
+    db.prepare('UPDATE contact_changes SET attempts = attempts + 1 WHERE id = ?').run(row.id);
+    const left = row.max_attempts - row.attempts - 1;
+    throw httpError(
+      400,
+      left > 0
+        ? `Incorrect OTP. ${left} ${left === 1 ? 'attempt' : 'attempts'} remaining.`
+        : 'Too many incorrect attempts. Please request a new OTP.'
+    );
+  }
+
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (isEmail) {
+      assertEmailAvailable(row.new_value, buyer.id);
+      const oldEmail = buyer.email;
+      db.prepare('UPDATE buyers SET email = ? WHERE id = ?').run(row.new_value, buyer.id);
+      db.prepare(`UPDATE otps SET consumed = 1 WHERE lower(email) = lower(?) AND purpose = 'registration' AND consumed = 0`).run(
+        oldEmail
+      );
+      db.prepare(
+        `UPDATE registration_challenges
+         SET email_verified_value = ?, contact_verified = CASE WHEN details_confirmed = 1 THEN 1 ELSE contact_verified END, expires_at = ?
+         WHERE token_hash = ?`
+      ).run(row.new_value, registrationExpiry(), challenge.token_hash);
+    } else {
+      assertMobileAvailable(row.new_value, buyer.id);
+      db.prepare('UPDATE buyers SET mobile = ? WHERE id = ?').run(row.new_value, buyer.id);
+      db.prepare(
+        `UPDATE registration_challenges
+         SET mobile_verified_value = ?, expires_at = ?
+         WHERE token_hash = ?`
+      ).run(row.new_value, registrationExpiry(), challenge.token_hash);
+    }
+    db.prepare(
+      `UPDATE contact_changes SET consumed = 1, verified = 1, verified_at = datetime('now') WHERE id = ?`
+    ).run(row.id);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+
+  logActivity(
+    buyer.buyer_code,
+    isEmail ? 'email_change' : 'mobile_change',
+    isEmail ? `Updated registered email to ${halfMaskEmail(row.new_value)}` : `Updated registered mobile to ${maskPhone(row.new_value)}`
+  );
+  return registrationState(challenge.token_hash);
 }
 
 function sendError(res, error) {
@@ -846,11 +1131,61 @@ app.post('/api/auth/registration/confirm', (req, res) => {
       throw httpError(409, 'The email address registered for this Buyer Code already has an account. Please contact support.', 'email');
     }
     if (!challenge.details_confirmed) {
-      db.prepare('UPDATE registration_challenges SET details_confirmed = 1, expires_at = ? WHERE token_hash = ?').run(
-        registrationExpiry(),
-        challenge.token_hash
-      );
+      const emailAlreadyVerified =
+        challenge.email_verified_value &&
+        String(challenge.email_verified_value).toLowerCase() === String(buyer.email || '').toLowerCase();
+      db.prepare(
+        'UPDATE registration_challenges SET details_confirmed = 1, contact_verified = CASE WHEN ? = 1 THEN 1 ELSE contact_verified END, expires_at = ? WHERE token_hash = ?'
+      ).run(emailAlreadyVerified ? 1 : 0, registrationExpiry(), challenge.token_hash);
     }
+    res.json(registrationState(challenge.token_hash));
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+// Change Email Address & Mobile Number during Buyer ID verification (OTP-verified before updating DB).
+app.post('/api/auth/registration/email/otp/send', async (req, res) => {
+  try {
+    res.json(await sendContactChangeOtp({ req, channel: 'email' }));
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+app.post('/api/auth/registration/email/otp/verify', (req, res) => {
+  try {
+    res.json(verifyContactChangeOtp({ req, channel: 'email' }));
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+app.post('/api/auth/registration/mobile/otp/send', async (req, res) => {
+  try {
+    res.json(await sendContactChangeOtp({ req, channel: 'mobile' }));
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+app.post('/api/auth/registration/mobile/otp/verify', (req, res) => {
+  try {
+    res.json(verifyContactChangeOtp({ req, channel: 'mobile' }));
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+app.post('/api/auth/registration/contact-change/cancel', (req, res) => {
+  try {
+    const { challenge } = loadRegistration(req);
+    const channel = String(req.body?.channel || '').trim();
+    if (!['email', 'mobile'].includes(channel)) throw httpError(400, 'Invalid contact field.');
+    db.prepare('UPDATE contact_changes SET consumed = 1 WHERE token_hash = ? AND channel = ? AND consumed = 0').run(
+      challenge.token_hash,
+      channel
+    );
     res.json(registrationState(challenge.token_hash));
   } catch (e) {
     sendError(res, e);
@@ -899,33 +1234,127 @@ for (const route of ['/api/auth/otp/send', '/api/auth/otp/verify', '/api/auth/re
   });
 }
 
-// Step 4: creates the app account for the verified buyer. It does not sign in: the buyer logs in next.
+// Step 4a: prepares a device-bound biometric credential during registration.
+// The server stores ONLY a SHA-256 hash of the random secret (and optional public key) —
+// never biometric data or templates. The credential cannot log in until /api/auth/register commits.
+app.post('/api/auth/register/biometric/prepare', (req, res) => {
+  try {
+    const { challenge, buyer } = loadRegistration(req);
+    if (registrationStep(challenge) !== 'password') {
+      throw httpError(403, 'Verify your registered email before setting up login methods', 'step');
+    }
+    const id = crypto.randomUUID();
+    const secret = crypto.randomBytes(32).toString('hex');
+    const publicKey = req.body?.publicKey ? String(req.body.publicKey).slice(0, 4096) : null;
+    const { device, platform } = describeDevice(req.headers['user-agent']);
+    db.prepare('DELETE FROM pending_biometrics WHERE token_hash = ? AND consumed = 0').run(challenge.token_hash);
+    db.prepare(
+      'INSERT INTO pending_biometrics(id, token_hash, buyer_id, secret_hash, public_key, device, platform) VALUES (?,?,?,?,?,?,?)'
+    ).run(id, challenge.token_hash, buyer.id, hashSecret(secret), publicKey, device, platform);
+    res.json({ id, secret, device, platform });
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+app.delete('/api/auth/register/biometric', (req, res) => {
+  try {
+    const challenge = findRegistrationChallenge(req.body?.registrationToken || req.query?.registrationToken);
+    if (challenge) {
+      db.prepare('DELETE FROM pending_biometrics WHERE token_hash = ? AND consumed = 0').run(challenge.token_hash);
+    }
+    res.json({ ok: true });
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+// Step 4: creates the app account for the verified buyer using ANY 1, 2, or all 3 methods:
+// Password, 4/6-digit PIN, and/or device-bound Biometric login. At least ONE is required.
 app.post('/api/auth/register', (req, res) => {
   try {
-    const password = req.body?.password;
+    const body = req.body || {};
+    const password = body.password != null ? String(body.password) : '';
+    const pin = body.pin != null ? String(body.pin).trim() : '';
+    const biometricId = body.biometricId ? String(body.biometricId).trim() : '';
+    const biometricSecret = body.biometricSecret ? String(body.biometricSecret).trim() : '';
+
+    const wantsPassword = password.length > 0;
+    const wantsPin = pin.length > 0;
+    const wantsBiometric = Boolean(biometricId && biometricSecret);
+
+    if (!wantsPassword && !wantsPin && !wantsBiometric) {
+      throw httpError(
+        400,
+        'Choose at least one login method to secure your account: Password, PIN, or Fingerprint/Face ID.'
+      );
+    }
+
     let buyer;
     let appUserId;
+    let newUserId;
     db.exec('BEGIN IMMEDIATE');
     try {
       const registration = loadRegistration(req);
       buyer = registration.buyer;
-      if (registrationStep(registration.challenge) !== 'password') {
-        throw httpError(403, 'Verify your registered email before creating a password', 'step');
+      const challenge = registration.challenge;
+      if (registrationStep(challenge) !== 'password') {
+        throw httpError(403, 'Verify your registered email before creating your login credentials', 'step');
       }
-      const passwordError = registrationPasswordError(password);
-      if (passwordError) throw httpError(400, passwordError);
+      if (wantsPassword) {
+        const passwordError = registrationPasswordError(password);
+        if (passwordError) throw httpError(400, passwordError);
+      }
+      if (wantsPin) {
+        const pinError = pinProblem(pin);
+        if (pinError) throw httpError(400, pinError);
+      }
+      let pendingBio = null;
+      if (wantsBiometric) {
+        pendingBio = db
+          .prepare('SELECT * FROM pending_biometrics WHERE id = ? AND token_hash = ? AND consumed = 0')
+          .get(biometricId, challenge.token_hash);
+        const givenHash = Buffer.from(hashSecret(biometricSecret), 'hex');
+        const expectedHash = pendingBio ? Buffer.from(pendingBio.secret_hash, 'hex') : null;
+        if (!pendingBio || !expectedHash || givenHash.length !== expectedHash.length || !crypto.timingSafeEqual(givenHash, expectedHash)) {
+          throw httpError(400, 'Biometric setup could not be verified. Please enable it again or skip it.');
+        }
+      }
       if (db.prepare('SELECT id FROM users WHERE lower(email) = lower(?)').get(buyer.email)) {
         throw httpError(409, 'The email address registered for this Buyer Code already has an account. Please contact support.', 'email');
       }
 
       appUserId = nextSeq(db, 'APP', 'users', 'app_user_id');
-      db.prepare(`INSERT INTO users(app_user_id,email,password_hash,role,buyer_id,status) VALUES (?,?,?,?,?,'active')`).run(
-        appUserId,
-        buyer.email,
-        bcrypt.hashSync(password, 10),
-        'buyer',
-        buyer.id
-      );
+      const insertResult = db
+        .prepare(
+          `INSERT INTO users(app_user_id, email, password_hash, pin_hash, pin_length, role, buyer_id, status)
+           VALUES (?, ?, ?, ?, ?, 'buyer', ?, 'active')`
+        )
+        .run(
+          appUserId,
+          buyer.email,
+          wantsPassword ? bcrypt.hashSync(password, 10) : '',
+          wantsPin ? bcrypt.hashSync(pin, 10) : null,
+          wantsPin ? pin.length : null,
+          buyer.id
+        );
+      newUserId = Number(insertResult.lastInsertRowid);
+
+      if (pendingBio) {
+        db.prepare(
+          `INSERT INTO fingerprint_devices(id, user_id, secret_hash, public_key, device, platform)
+           VALUES (?, ?, ?, ?, ?, ?)`
+        ).run(
+          pendingBio.id,
+          newUserId,
+          pendingBio.secret_hash,
+          pendingBio.public_key || null,
+          pendingBio.device || 'Mobile device',
+          pendingBio.platform || 'unknown'
+        );
+        db.prepare('UPDATE pending_biometrics SET consumed = 1 WHERE token_hash = ?').run(challenge.token_hash);
+      }
+
       db.prepare(`UPDATE buyers SET registration_status = 'completed' WHERE id = ?`).run(buyer.id);
       // Ends any other registration started for the same buyer too.
       db.prepare('UPDATE registration_challenges SET consumed = 1 WHERE buyer_id = ?').run(buyer.id);
@@ -935,15 +1364,28 @@ app.post('/api/auth/register', (req, res) => {
       throw error;
     }
 
-    logActivity(buyer.email, 'register', `Linked ${buyer.buyer_code} to ${appUserId}`);
+    const enabled = [
+      wantsPassword && 'password',
+      wantsPin && `${pin.length}-digit PIN`,
+      wantsBiometric && 'biometric'
+    ]
+      .filter(Boolean)
+      .join(', ');
+    logActivity(buyer.email, 'register', `Linked ${buyer.buyer_code} to ${appUserId} (${enabled})`);
     notify({
       buyerId: buyer.id,
-      userId: db.prepare('SELECT id FROM users WHERE buyer_id = ?').get(buyer.id).id,
+      userId: newUserId,
       title: 'Welcome to KKonnect',
       body: 'Your account is active. Explore invoices, orders, and exclusive offers.',
       type: 'system'
     });
-    res.json({ ok: true, email: buyer.email, message: 'Your account has been created successfully. You can now log in.' });
+    res.json({
+      ok: true,
+      userId: newUserId,
+      email: buyer.email,
+      methods: { password: wantsPassword, pin: wantsPin, pinLength: wantsPin ? pin.length : null, biometric: wantsBiometric },
+      message: 'Your account has been created successfully. You can now log in.'
+    });
   } catch (e) {
     sendError(res, e);
   }
@@ -988,10 +1430,14 @@ app.post('/api/auth/login', (req, res) => {
       countWrongTry(limits);
       return res.status(401).json({ error: 'Invalid Buyer ID or PIN' });
     }
-    if (!user.pin_hash) return res.status(400).json({ error: 'PIN sign-in is not set up for this account. Sign in with your password.' });
+    if (!user.pin_hash) return res.status(400).json({ error: 'PIN sign-in is not set up for this account. Log in with another method or recover your account.' });
     if (user.status !== 'active') return res.status(403).json({ error: 'Account is deactivated' });
     if (user.pin_failed_attempts >= PIN_MAX_ATTEMPTS) {
-      return res.status(423).json({ error: 'PIN sign-in is locked after too many wrong tries. Sign in with your password to unlock it.' });
+      return res.status(423).json({
+        error: user.password_hash
+          ? 'PIN sign-in is locked after too many wrong tries. Sign in with your password to unlock it.'
+          : 'PIN sign-in is locked after too many wrong tries. Use Forgot password / Account Recovery to regain access.'
+      });
     }
     if (!bcrypt.compareSync(pin, user.pin_hash)) {
       countWrongTry(limits);
@@ -999,10 +1445,19 @@ app.post('/api/auth/login', (req, res) => {
       db.prepare('UPDATE users SET pin_failed_attempts = ? WHERE id = ?').run(attempts, user.id);
       const left = PIN_MAX_ATTEMPTS - attempts;
       return res.status(401).json({
-        error: left > 0 ? `Wrong PIN. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Wrong PIN. PIN sign-in is now locked: sign in with your password to unlock it.'
+        error: left > 0
+          ? `Wrong PIN. ${left} ${left === 1 ? 'try' : 'tries'} left.`
+          : user.password_hash
+            ? 'Wrong PIN. PIN sign-in is now locked: sign in with your password to unlock it.'
+            : 'Wrong PIN. PIN sign-in is now locked: use Forgot password / Account Recovery to regain access.'
       });
     }
   } else {
+    if (user && !user.password_hash) {
+      return res.status(400).json({
+        error: 'This account does not have a password configured. Log in with your PIN, Fingerprint/Face ID, or use Forgot password to recover your account.'
+      });
+    }
     if (!passwordMatches(user, password)) {
       countWrongTry(limits);
       return res.status(401).json({ error: 'Invalid Buyer ID, email or password' });
@@ -1133,32 +1588,40 @@ app.post('/api/auth/sessions/end-others', authRequired(db), (req, res) => {
   res.json({ ok: true, ended: endOtherSessions(req.user.id, req.user.sessionId) });
 });
 
-// Sets or changes the Security PIN used to sign in with Buyer ID + PIN. Needs the account password.
+// Sets or changes the Security PIN (4 or 6 digits). Requires the password when the account has one.
 app.put('/api/auth/pin', authRequired(db), (req, res) => {
   const password = String(req.body?.password || '');
-  const pin = String(req.body?.pin || '');
+  const pin = String(req.body?.pin || '').trim();
   const user = userById(req.user.id);
-  if (!bcrypt.compareSync(password, user.password_hash)) return res.status(400).json({ error: 'Password is incorrect' });
-  if (!/^\d{4}$/.test(pin)) return res.status(400).json({ error: 'PIN must be 4 digits' });
-  if (/^(\d)\1{3}$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin)) {
-    return res.status(400).json({ error: 'Choose a PIN that is harder to guess than 1111 or 1234' });
+  if (user.password_hash && !bcrypt.compareSync(password, user.password_hash)) {
+    return res.status(400).json({ error: 'Password is incorrect' });
   }
-  db.prepare('UPDATE users SET pin_hash = ?, pin_failed_attempts = 0 WHERE id = ?').run(bcrypt.hashSync(pin, 10), user.id);
-  logActivity(user.email, 'pin_set', 'Security PIN set');
+  const pinError = pinProblem(pin);
+  if (pinError) return res.status(400).json({ error: pinError });
+  db.prepare('UPDATE users SET pin_hash = ?, pin_length = ?, pin_failed_attempts = 0 WHERE id = ?').run(
+    bcrypt.hashSync(pin, 10),
+    pin.length,
+    user.id
+  );
+  logActivity(user.email, 'pin_set', `${pin.length}-digit Security PIN set`);
   res.json({ ok: true, user: publicUser(userById(user.id)) });
 });
 
 app.delete('/api/auth/pin', authRequired(db), (req, res) => {
-  db.prepare('UPDATE users SET pin_hash = NULL, pin_failed_attempts = 0 WHERE id = ?').run(req.user.id);
+  const user = userById(req.user.id);
+  const hasBio = !!db.prepare('SELECT 1 FROM fingerprint_devices WHERE user_id = ? AND revoked_at IS NULL LIMIT 1').get(user.id);
+  if (!user.password_hash && !hasBio) {
+    return res.status(400).json({ error: 'Set a password or enable biometric login before removing your PIN.' });
+  }
+  db.prepare('UPDATE users SET pin_hash = NULL, pin_length = NULL, pin_failed_attempts = 0 WHERE id = ?').run(req.user.id);
   logActivity(req.user.email, 'pin_removed', 'Security PIN turned off');
   res.json({ ok: true, user: publicUser(userById(req.user.id)) });
 });
 
-// Turns on fingerprint sign-in for the phone making the request. Needs the account password. The
-// secret is returned only here: the phone locks it behind its fingerprint sensor.
+// Turns on fingerprint sign-in for the phone making the request. Requires the account password when the account has one.
 app.post('/api/auth/fingerprint', authRequired(db), (req, res) => {
   const user = userById(req.user.id);
-  if (!bcrypt.compareSync(String(req.body?.password || ''), user.password_hash)) {
+  if (user.password_hash && !bcrypt.compareSync(String(req.body?.password || ''), user.password_hash)) {
     return res.status(400).json({ error: 'Password is incorrect' });
   }
   const id = crypto.randomUUID();
@@ -1237,10 +1700,10 @@ app.patch('/api/profile', authRequired(db), (req, res) => {
   if (req.user.role !== 'buyer') return res.status(400).json({ error: 'Only buyers can edit this profile' });
   const allowed = ['mobile', 'address'];
   const buyer = db.prepare('SELECT * FROM buyers WHERE id = ?').get(req.user.buyerId);
-  const mobile = req.body.mobile != null ? req.body.mobile : buyer.mobile;
+  const rawMobile = req.body.mobile != null ? String(req.body.mobile).trim().replace(/[\s\-()]/g, '') : buyer.mobile;
   const address = req.body.address != null ? req.body.address : buyer.address;
-  if (!/^\d{10}$/.test(String(mobile))) return res.status(400).json({ error: 'Mobile must be 10 digits' });
-  db.prepare('UPDATE buyers SET mobile = ?, address = ? WHERE id = ?').run(mobile, address, buyer.id);
+  if (!/^\+?\d{7,15}$/.test(String(rawMobile))) return res.status(400).json({ error: 'Enter a valid mobile number (7 to 15 digits)' });
+  db.prepare('UPDATE buyers SET mobile = ?, address = ? WHERE id = ?').run(rawMobile, address, buyer.id);
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   res.json({ user: publicUser(user), permittedFields: allowed });
 });
@@ -2067,8 +2530,9 @@ function escalationEmails() {
  */
 function escalationContact() {
   return {
-    name: getSetting(db, 'escalationName', '') || 'Jattin sir',
+    name: getSetting(db, 'escalationName', '') || 'MD',
     phone: getSetting(db, 'escalationPhone', '') || getSetting(db, 'supportPhone', ''),
+    email: getSetting(db, 'escalationEmail', '') || getSetting(db, 'supportEmail', ''),
     byEmail: mailConfigured() && escalationEmails().length > 0
   };
 }
@@ -2107,7 +2571,7 @@ async function emailEscalation({ ticket, reason, salesPerson, details, buyerId, 
       'What happened:',
       details,
       '',
-      `Reply to this email to answer ${oneLine(buyer.name) || 'the buyer'} directly. The buyer may also call you.`,
+      `Reply to this email to answer ${oneLine(buyer.name) || 'the buyer'} directly. The buyer may also email you directly.`,
       `It is saved as complaint ${ticket}, which the buyer follows under Complaints in the app.`
     ].join('\n');
     await sendMail(to.join(', '), subject, text, { replyTo: buyerEmail || undefined });
@@ -2143,7 +2607,7 @@ app.post('/api/escalations/sales', authRequired(db), (req, res) => {
     .prepare(`SELECT COUNT(*) AS c FROM complaints WHERE buyer_id = ? AND category = ? AND created_at >= datetime('now', '-1 day')`)
     .get(req.user.buyerId, SALES_ESCALATION).c;
   if (sentToday >= SALES_ESCALATIONS_PER_DAY) {
-    return res.status(429).json({ error: `You have sent ${SALES_ESCALATIONS_PER_DAY} escalations today. Please call ${contact.name} instead.`, contact });
+    return res.status(429).json({ error: `You have sent ${SALES_ESCALATIONS_PER_DAY} escalations today. Please email ${contact.name} instead.`, contact });
   }
   const ticket = newComplaintTicket();
   const description = `Reason: ${reason}\n${salesPerson ? `Sales person: ${salesPerson}\n` : ''}\n${details}`;

@@ -92,6 +92,36 @@ function migrate(db) {
       FOREIGN KEY (buyer_id) REFERENCES buyers(id)
     );
 
+    CREATE TABLE IF NOT EXISTS contact_changes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      token_hash TEXT NOT NULL,
+      buyer_id INTEGER NOT NULL,
+      channel TEXT NOT NULL CHECK (channel IN ('email', 'mobile')),
+      new_value TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      max_attempts INTEGER NOT NULL DEFAULT 5,
+      consumed INTEGER NOT NULL DEFAULT 0,
+      verified INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      verified_at TEXT,
+      FOREIGN KEY (buyer_id) REFERENCES buyers(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS pending_biometrics (
+      id TEXT PRIMARY KEY,
+      token_hash TEXT NOT NULL,
+      buyer_id INTEGER NOT NULL,
+      secret_hash TEXT NOT NULL,
+      public_key TEXT,
+      device TEXT,
+      platform TEXT,
+      consumed INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (buyer_id) REFERENCES buyers(id)
+    );
+
     CREATE TABLE IF NOT EXISTS registration_rate_limits (
       fingerprint TEXT PRIMARY KEY,
       attempts INTEGER NOT NULL,
@@ -582,6 +612,10 @@ function migrate(db) {
     db.exec('DELETE FROM registration_challenges');
     db.exec('ALTER TABLE registration_challenges ADD COLUMN details_confirmed INTEGER NOT NULL DEFAULT 0');
   }
+  addColumnIfMissing(db, 'registration_challenges', 'email_verified_value', 'TEXT');
+  addColumnIfMissing(db, 'registration_challenges', 'mobile_verified_value', 'TEXT');
+  addColumnIfMissing(db, 'users', 'pin_length', 'INTEGER');
+  addColumnIfMissing(db, 'fingerprint_devices', 'public_key', 'TEXT');
   // 'completed' once the buyer has an app account (see syncRegistrationStatus).
   addColumnIfMissing(db, 'buyers', 'registration_status', `TEXT NOT NULL DEFAULT 'pending'`);
   // One-time codes are stored as 64-character hashes; clear any saved in plain text by older versions.
@@ -789,7 +823,7 @@ const CATEGORY_SEED = [
   ],
   [
     'Commodities',
-    null,
+    'assets/categories/commodities.png',
     [
       ['Rice', 'Experience The Rich Aroma And Exquisite Taste Of Authentic Basmati Rice.'],
       ['Chana', null],
@@ -802,7 +836,7 @@ const CATEGORY_SEED = [
     ]
   ],
   ['Beverages', null, [['Juices & Drinks', null], ['Tea', null], ['Coffee', null], ['Syrups & Sharbat', null]]],
-  ['Spiritual', null, [['Incense & Dhoop', null], ['Pooja Essentials', null], ['Diyas & Candles', null]]],
+  ['Spiritual', 'assets/categories/spiritual.png', [['Incense & Dhoop', null], ['Pooja Essentials', null], ['Diyas & Candles', null]]],
   ['Non Food', null, [['Packaging', null], ['Disposables', null], ['Cleaning', null]]],
   ['Private Label', null, [['Rice & Staples', null], ['Pulses & Flours', null], ['Makhana & Snacks', null], ['Spice Blends', null]]]
 ];
@@ -1249,8 +1283,8 @@ function seed(db) {
   setSetting(db, 'otpMaxAttempts', '5');
   setSetting(db, 'allowDevOtpEcho', 'true');
   setSetting(db, 'appName', 'KKonnect');
-  setSetting(db, 'supportEmail', 'support@buyerconnect.local');
-  setSetting(db, 'supportPhone', '+91 1800 202 4500');
+  setSetting(db, 'supportEmail', 'sales@koiindia.com');
+  setSetting(db, 'supportPhone', '+91 92114 41626');
   setSetting(db, 'notifyEmailEnabled', 'true');
   setSetting(db, 'complaintReopenDays', '14');
 
@@ -2245,8 +2279,8 @@ function syncRegistrationStatus(db) {
 const DEFAULT_BRANDS = [
   ['LOF', 'Legacy of Flavors', 'assets/products/koi/chana-1.webp', 'nutrition-outline'],
   ['CrispeeZ', 'Crispeez Fresh Bake', 'assets/products/koi/makhana-1.webp', 'basket-outline'],
-  ['Goli Soda', 'Goli Soda', 'assets/products/koi/beverage-1.webp', 'pint-outline'],
-  ['Mouth Freshener', 'Mouth Freshener', 'assets/products/koi/mouth-seven-heaven.webp', 'leaf-outline'],
+  ['Virasat', 'Goli Soda', 'assets/products/koi/beverage-1.webp', 'pint-outline'],
+  ['Indieats', 'Mouth Freshener', 'assets/products/koi/mouth-seven-heaven.webp', 'leaf-outline'],
   ['Spiritual', 'Spiritual', null, 'sparkles-outline'],
   ['Ethnic & Sugar', 'Ethnic & Sugar', 'assets/products/koi/soya-2.webp', 'nutrition-outline'],
   ['Herbal Products', 'Herbal Products', 'assets/products/koi/turmeric.webp', 'flower-outline'],
@@ -2270,7 +2304,7 @@ const DEFAULT_ABOUT = [
   ],
   ['fact', 'Since 2005', 'Serving buyers', null, 'calendar-outline'],
   ['fact', '2 Star', 'Export House', null, 'ribbon-outline'],
-  ['fact', '3 cities', 'Delhi · Mumbai · Dubai', null, 'location-outline']
+  ['fact', 'Regional Headquarters', 'Delhi · Mumbai · Dubai', null, 'location-outline']
 ];
 
 function seedContentDefaults(db) {

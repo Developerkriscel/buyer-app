@@ -29,7 +29,9 @@
   --bc-radius: 16px;
 
   // Type: one font and six sizes for the whole app. Use these instead of pixel values.
-  --bc-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --bc-font: 'Outfit', 'Urbanist', 'Sora', system-ui, sans-serif;
+  --bc-font-display: 'Sora', 'Outfit', 'Urbanist', system-ui, sans-serif;
+  --bc-font-sub: 'Urbanist', 'Outfit', system-ui, sans-serif;
   --bc-fs-xs: 12px; // labels in spaced capitals, tags, tab labels
   --bc-fs-sm: 13px; // secondary text: addresses, dates, descriptions, chips
   --bc-fs-md: 15px; // body: list rows, product names, inputs, buttons, menu items

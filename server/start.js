@@ -3,9 +3,14 @@
 const fs = require('fs');
 const path = require('path');
 
-// Load .env before reading DATABASE_URL so local tests with Neon work too.
-const envFile = path.join(__dirname, '..', '.env');
-if (typeof process.loadEnvFile === 'function' && fs.existsSync(envFile)) process.loadEnvFile(envFile);
+// Load .env.local then .env (process.loadEnvFile never overwrites already-set env vars,
+// so precedence is: runtime env > .env.local > .env).
+if (typeof process.loadEnvFile === 'function') {
+  for (const name of ['.env.local', '.env']) {
+    const file = path.join(__dirname, '..', name);
+    if (fs.existsSync(file)) process.loadEnvFile(file);
+  }
+}
 
 const { dbPath, dataDir, uploadDir } = require('./db');
 const { createNeonStore } = require('./neon-store');
@@ -45,7 +50,7 @@ async function main() {
   }
 
   const server = app.listen(PORT, () => {
-    console.log(`KKonnect API http://127.0.0.1:${PORT} (storage: ${store.enabled ? 'neon' : 'local'})`);
+    console.log(`Krishna Konnect API http://127.0.0.1:${PORT} (storage: ${store.enabled ? 'neon' : 'local'})`);
   });
 
   // Periodic safety net sync every 5 minutes in case background updates occur outside HTTP mutations.

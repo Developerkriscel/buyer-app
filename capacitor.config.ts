@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.buyerconnect.app',
-  appName: 'KKonnect',
+  appName: 'Krishna Konnect',
   webDir: 'dist/buyer-tracker-mobile/browser',
   server: {
     androidScheme: 'https'

@@ -12,6 +12,8 @@ server/data/*.secret
 server/data/*.jwk.json
 server/mail-outbox.json
 .env
+.env.local
+.env*.local
 .DS_Store
 Thumbs.db
 *.log
@@ -27,3 +29,4 @@ src/app/offline/seed.sqlite
 *.jks
 *.keystore
 android/keystore.properties
+.neon

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">KKonnect</string>
-    <string name="title_activity_main">KKonnect</string>
+    <string name="app_name">Krishna Konnect</string>
+    <string name="title_activity_main">Krishna Konnect</string>
     <string name="package_name">com.buyerconnect.app</string>
     <string name="custom_url_scheme">com.buyerconnect.app</string>
 </resources>

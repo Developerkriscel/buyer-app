@@ -305,7 +305,7 @@ import type { AppRelease, UpdateEventRow, UpdatePlatform } from '../../core/upda
             </div>
             <div class="ra-field full">
               <label for="rel-title">Release Title</label>
-              <input id="rel-title" name="title" [(ngModel)]="title" placeholder="e.g. KKonnect 0.2.2" />
+              <input id="rel-title" name="title" [(ngModel)]="title" placeholder="e.g. Krishna Konnect 1.0.5" />
             </div>
             <div class="ra-field full">
               <label for="rel-notes">What's New / Release Notes</label>
@@ -516,7 +516,7 @@ export class ReleasesAdminPage {
         form.append('version', this.version.trim());
         if (this.versionCode) form.append('versionCode', String(this.versionCode));
         if (this.minSupportedVersion.trim()) form.append('minSupportedVersion', this.minSupportedVersion.trim());
-        form.append('title', this.title.trim() || `KKonnect ${this.version.trim()}`);
+        form.append('title', this.title.trim() || `Krishna Konnect ${this.version.trim()}`);
         form.append('releaseNotes', this.releaseNotes.trim());
         form.append('externalUrl', this.externalUrl.trim());
         form.append('mandatory', String(this.mandatory));
@@ -530,7 +530,7 @@ export class ReleasesAdminPage {
             version: this.version.trim(),
             versionCode: this.versionCode || undefined,
             minSupportedVersion: this.minSupportedVersion.trim() || undefined,
-            title: this.title.trim() || `KKonnect ${this.version.trim()}`,
+            title: this.title.trim() || `Krishna Konnect ${this.version.trim()}`,
             releaseNotes: this.releaseNotes.trim(),
             externalUrl: this.externalUrl.trim() || undefined,
             mandatory: this.mandatory,

@@ -72,7 +72,7 @@ import { apiErrorMessage } from '../../core/http-error';
           </button>
           <p class="pf-intro after-button">If a fingerprint is added to this phone, fingerprint sign-in turns off until you set it up again.</p>
         } @else if (fingerprint.support() === 'none') {
-          <p class="pf-message info">Fingerprint sign-in works in the KKonnect app on a phone with a fingerprint sensor.</p>
+          <p class="pf-message info">Fingerprint sign-in works in the Krishna Konnect app on a phone with a fingerprint sensor.</p>
         } @else if (fingerprint.support() === 'not-enrolled') {
           <p class="pf-message info">No fingerprint is set up on this phone. Add one in the phone's Settings, under Security, then come back here.</p>
         } @else {

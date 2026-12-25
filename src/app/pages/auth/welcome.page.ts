@@ -24,7 +24,7 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
           <svg class="hero-swirl" viewBox="0 0 160 200" aria-hidden="true">
             <path d="M150 4C112 18 96 52 116 74c18 20 46 6 38-16-9-24-52-20-72 8-24 34-6 78-44 104" />
           </svg>
-          <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
+          <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="Krishna Konnect" /></span>
           <h1>Activate your <em>Buyer Code</em> to get started.</h1>
 
           <div class="hero-art" aria-hidden="true">

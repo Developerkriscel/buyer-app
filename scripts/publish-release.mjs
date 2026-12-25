@@ -2,7 +2,7 @@
  * Release publishing CLI for authorized release managers.
  *
  * Publishes a release (optional package file + SHA-256 + server-side ECDSA P-256 signature)
- * directly to the KKonnect central update server.
+ * directly to the Krishna Konnect central update server.
  *
  * Examples:
  *   node scripts/publish-release.mjs --api http://127.0.0.1:3000 --email admin@buyerconnect.local --password Admin@123 \
@@ -27,7 +27,7 @@ const platform = getArg('--platform', 'web');
 const channel = getArg('--channel', 'production');
 const version = getArg('--version');
 const versionCode = getArg('--code');
-const title = getArg('--title', version ? `KKonnect ${version}` : '');
+const title = getArg('--title', version ? `Krishna Konnect ${version}` : '');
 const releaseNotes = getArg('--notes', 'Performance improvements and bug fixes.');
 const externalUrl = getArg('--url', '');
 const filePath = getArg('--file', '');

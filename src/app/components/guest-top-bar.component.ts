@@ -367,7 +367,7 @@ const LINKS: GuestLink[] = [
         (keydown.tab)="keepFocus($any($event))"
       >
         <div class="drawer-head">
-          <img src="assets/brand/kkonnect-mark.png" alt="KKonnect" />
+          <img src="assets/brand/kkonnect-mark.png" alt="Krishna Konnect" />
           <button type="button" class="drawer-close" aria-label="Close menu" (click)="hide()">
             <ion-icon name="close-outline" aria-hidden="true" />
           </button>

@@ -1,5 +1,5 @@
 /**
- * Single-source-of-truth version synchronizer for KKonnect.
+ * Single-source-of-truth version synchronizer for Krishna Konnect.
  *
  * Syncs version & versionCode across:
  *   - package.json
@@ -75,7 +75,7 @@ if (gradleText) {
 // 4. Write public/version.json (checked by Service Worker & PWA updater)
 const buildId = createHash('sha256').update(`${version}|${versionCode}|${new Date().toISOString()}`).digest('hex').slice(0, 12);
 const manifest = {
-  name: 'KKonnect',
+  name: 'Krishna Konnect',
   version,
   versionCode,
   channel: 'production',
@@ -84,4 +84,4 @@ const manifest = {
 };
 writeFileSync(versionJsonPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-console.log(`Synced KKonnect version -> v${version} (versionCode ${versionCode}, buildId ${buildId})`);
+console.log(`Synced Krishna Konnect version -> v${version} (versionCode ${versionCode}, buildId ${buildId})`);

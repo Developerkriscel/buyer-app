@@ -33,6 +33,19 @@ const db = getDb();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const PRODUCTION = isProduction();
+const neonStore = globalThis.__KKONNECT_NEON_STORE__ || null;
+
+// Persist SQLite + uploaded files to Neon after every successful state-changing request.
+if (neonStore && neonStore.enabled) {
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+      res.on('finish', () => {
+        if (res.statusCode < 400) neonStore.scheduleSync(150);
+      });
+    }
+    next();
+  });
+}
 
 // A live server runs behind nginx on the same machine: the visitor's address then comes from X-Forwarded-For
 // (req.ip), so the limits on wrong tries count each visitor and not nginx.
@@ -661,7 +674,13 @@ function mapInvoice(row) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, name: getSetting(db, 'appName', 'KKonnect') });
+  const storage = neonStore ? neonStore.status() : { enabled: false, storage: 'local', lastSyncAt: null };
+  res.json({
+    ok: true,
+    name: getSetting(db, 'appName', 'KKonnect'),
+    storage: storage.storage,
+    lastSyncAt: storage.lastSyncAt || null
+  });
 });
 
 app.get('/api/settings/public', (_req, res) => {
@@ -3255,11 +3274,15 @@ app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Request failed' });
 });
 
-if (process.argv.includes('--seed-only')) {
-  console.log('Database ready at', require('./db').dbPath);
-  process.exit(0);
-}
+module.exports = { app, db, PORT };
 
-app.listen(PORT, () => {
-  console.log(`KKonnect API http://127.0.0.1:${PORT}`);
-});
+if (!globalThis.__KKONNECT_DEFER_LISTEN__) {
+  if (process.argv.includes('--seed-only')) {
+    console.log('Database ready at', require('./db').dbPath);
+    process.exit(0);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`KKonnect API http://127.0.0.1:${PORT}`);
+  });
+}

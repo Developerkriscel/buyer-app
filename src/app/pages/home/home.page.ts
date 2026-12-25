@@ -285,7 +285,7 @@ const CAMPAIGN_KINDS: Record<string, string> = {
           <section class="quick-section" aria-labelledby="quick-title">
             <div class="section-heading">
               <div>
-                <h2 id="quick-title">Quick Access</h2>
+                <h2 id="quick-title">Client Corner</h2>
               </div>
             </div>
             <nav class="quick-grid" aria-labelledby="quick-title">

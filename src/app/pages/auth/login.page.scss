@@ -378,6 +378,105 @@ form {
   letter-spacing: normal;
 }
 
+.login-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+.login-tabs button {
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bc-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.login-tabs button.active {
+  background: #fff;
+  color: var(--bc-ink);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.phone-field {
+  padding-left: 8px;
+  gap: 8px;
+}
+
+.phone-field .cc-select {
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-right: 1px solid #e2e8f0;
+  padding: 0 8px 0 4px;
+  background: transparent;
+  color: var(--bc-ink);
+  font: inherit;
+  font-size: var(--bc-fs-sm);
+  font-weight: 600;
+  outline: none;
+}
+
+.wa-sent-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.wa-sent-note ion-icon {
+  flex: none;
+  font-size: 18px;
+  color: #16a34a;
+}
+
+.wa-meta-row {
+  margin-top: 2px;
+}
+
+.wa-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bc-primary);
+  font: inherit;
+  font-size: var(--bc-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wa-link:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wa-timer {
+  color: var(--bc-muted);
+  font-size: var(--bc-fs-sm);
+}
+
+.wa-button {
+  gap: 8px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.25);
+}
+
+.wa-button ion-icon {
+  font-size: 20px;
+}
+
 .divider {
   display: flex;
   align-items: center;

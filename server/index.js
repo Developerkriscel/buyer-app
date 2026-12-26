@@ -24,6 +24,7 @@ const {
 } = require('./auth');
 const { mailConfigured, sendMail } = require('./mail');
 const { smsConfigured, sendSms } = require('./sms');
+const { kriscelWaConfigured, normalizePhoneE164, createWhatsAppOtpService } = require('./whatsapp-otp');
 const { streamInvoicePdf, streamReceiptPdf } = require('./pdf');
 const containerTracking = require('./containers');
 const { registerContentRoutes, VISIBLE_CATEGORIES, VISIBLE_PRODUCT, PRODUCT_BRAND_NAME, runStatus } = require('./content');
@@ -35,6 +36,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PRODUCTION = isProduction();
 const neonStore = globalThis.__KKONNECT_NEON_STORE__ || null;
+const whatsappOtp = createWhatsAppOtpService({
+  db,
+  getSecret: serverSecret,
+  settingsFn: () => otpSettings(db)
+});
 
 // Persist SQLite + uploaded files to Neon after every successful state-changing request.
 if (neonStore && neonStore.enabled) {
@@ -710,6 +716,9 @@ app.get('/api/settings/public', (_req, res) => {
     escalation: escalationContact(),
     otpValidityMinutes: Number(getSetting(db, 'otpValidityMinutes', '5')),
     otpResendCooldownSeconds: Number(getSetting(db, 'otpResendCooldownSeconds', '60')),
+    whatsappOtpEnabled:
+      kriscelWaConfigured() ||
+      (process.env.NODE_ENV !== 'production' && typeof globalThis.__KKONNECT_WHATSAPP_SENDER__ === 'function'),
     // Where the app's invoices, orders and catalog come from, shown on the profile screen.
     dataSource: getSetting(db, 'dataSource', 'Demo data')
   });
@@ -1227,12 +1236,10 @@ app.post('/api/auth/registration/otp/verify', (req, res) => {
   }
 });
 
-// Older ways to verify a contact. The last one needed no code, so it must not come back.
-for (const route of ['/api/auth/otp/send', '/api/auth/otp/verify', '/api/auth/registration/contact']) {
-  app.post(route, (_req, res) => {
-    res.status(410).json({ error: 'This endpoint is no longer available. Please update the app.' });
-  });
-}
+// Older unauthenticated way to verify a contact — needed no code, so it must stay disabled.
+app.post('/api/auth/registration/contact', (_req, res) => {
+  res.status(410).json({ error: 'This endpoint is no longer available. Please update the app.' });
+});
 
 // Step 4a: prepares a device-bound biometric credential during registration.
 // The server stores ONLY a SHA-256 hash of the random secret (and optional public key) —
@@ -1493,6 +1500,71 @@ app.post('/api/auth/login/fingerprint', (req, res) => {
   db.prepare(`UPDATE fingerprint_devices SET last_used_at = datetime('now') WHERE id = ?`).run(fingerprint.id);
   const token = startSession(req, user, fingerprint.id);
   res.json({ token, user: publicUser(userById(user.id)) });
+});
+
+function findBuyerUserByPhone(e164Phone) {
+  const targetKey = mobileMatchKey(e164Phone);
+  if (!targetKey) return null;
+  const rows = db
+    .prepare(
+      `SELECT u.*, b.mobile AS buyer_mobile
+       FROM users u
+       JOIN buyers b ON b.id = u.buyer_id
+       WHERE u.role = 'buyer' AND b.mobile IS NOT NULL AND b.mobile != ''`
+    )
+    .all();
+  return rows.find((row) => mobileMatchKey(row.buyer_mobile) === targetKey) || null;
+}
+
+// WhatsApp OTP login (send-only via Kriscel WA API; verified server-side with HMAC-SHA256 + timingSafeEqual).
+app.post('/api/auth/otp/send', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const phone = normalizePhoneE164(body.phone, body.countryCode || '+91');
+    const user = findBuyerUserByPhone(phone);
+    if (!user) {
+      throw httpError(404, 'No buyer account found for this mobile number. Please register with your Buyer Code first.');
+    }
+    if (user.status !== 'active') {
+      throw httpError(403, 'Account is deactivated');
+    }
+    const result = await whatsappOtp.requestOtp({
+      rawPhone: phone,
+      defaultCountryCode: body.countryCode || '+91',
+      ip: req.ip || req.socket?.remoteAddress || ''
+    });
+    res.json(result);
+  } catch (e) {
+    sendError(res, e);
+  }
+});
+
+app.post('/api/auth/otp/verify', (req, res) => {
+  try {
+    const body = req.body || {};
+    const verified = whatsappOtp.verifyOtp({
+      rawPhone: body.phone,
+      defaultCountryCode: body.countryCode || '+91',
+      otp: body.otp ?? body.code
+    });
+    const user = findBuyerUserByPhone(verified.phone);
+    if (!user) {
+      throw httpError(404, 'No buyer account found for this mobile number.');
+    }
+    if (user.status !== 'active') {
+      throw httpError(403, 'Account is deactivated');
+    }
+    db.prepare('UPDATE users SET pin_failed_attempts = 0 WHERE id = ?').run(user.id);
+    const fingerprint = body.fingerprintId
+      ? db
+          .prepare('SELECT id FROM fingerprint_devices WHERE id = ? AND user_id = ? AND revoked_at IS NULL')
+          .get(String(body.fingerprintId), user.id)
+      : null;
+    const token = startSession(req, user, fingerprint?.id);
+    res.json({ token, user: publicUser(userById(user.id)), fingerprintLinked: !!fingerprint });
+  } catch (e) {
+    sendError(res, e);
+  }
 });
 
 app.post('/api/auth/forgot-password', async (req, res) => {

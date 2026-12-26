@@ -159,7 +159,15 @@ const CAMPAIGN_KINDS: Record<string, string> = {
             </svg>
             Product
           </a>
-          <a class="drawer-link drawer-link-featured dl-orange" routerLink="/tabs/offers" (click)="closeMenu()"><ion-icon name="sparkles-outline" /><span>Exclusive offers</span></a>
+          <a class="drawer-link drawer-link-featured dl-orange" routerLink="/tabs/offers" (click)="closeMenu()">
+            <svg class="drawer-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M32.0 9.0 Q39.6 3.8 43.5 12.1 Q52.6 11.4 51.9 20.5 Q60.2 24.4 55.0 32.0 Q60.2 39.6 51.9 43.5 Q52.6 52.6 43.5 51.9 Q39.6 60.2 32.0 55.0 Q24.4 60.2 20.5 51.9 Q11.4 52.6 12.1 43.5 Q3.8 39.6 9.0 32.0 Q3.8 24.4 12.1 20.5 Q11.4 11.4 20.5 12.1 Q24.4 3.8 32.0 9.0 Z" />
+              <line x1="23" y1="41" x2="41" y2="23" />
+              <circle cx="24" cy="24" r="4.5" />
+              <circle cx="40" cy="40" r="4.5" />
+            </svg>
+            <span>Exclusive offers</span>
+          </a>
 
           <span class="drawer-heading">ORDERS & SUPPORT</span>
          

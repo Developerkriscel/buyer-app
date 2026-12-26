@@ -1,11 +1,14 @@
 'use strict';
 
-// SMS provider configuration comes from environment variables (see .env.example).
-// Supports Twilio, Fast2SMS (India), MSG91, or a custom HTTPS webhook.
+const { kriscelWaConfigured, sendWhatsAppOtp } = require('./whatsapp-otp');
+
+// SMS/WhatsApp provider configuration comes from environment variables (see .env.example).
+// Supports Kriscel WA (WhatsApp OTP), Twilio, Fast2SMS (India), MSG91, or a custom HTTPS webhook.
 // Never logs message bodies or OTP codes.
 const env = process.env;
 
 function activeProvider() {
+  if (kriscelWaConfigured(env)) return 'kriscelwa';
   if (env.SMS_WEBHOOK_URL) return 'webhook';
   if (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER) return 'twilio';
   if (env.FAST2SMS_API_KEY) return 'fast2sms';
@@ -33,6 +36,11 @@ async function sendSms(to, message, meta = {}) {
 
   if (provider === 'test-hook') {
     await globalThis.__KKONNECT_SMS_SENDER__(to, message, meta);
+    return;
+  }
+
+  if (provider === 'kriscelwa' && meta.otp) {
+    await sendWhatsAppOtp(to, meta.otp, { env });
     return;
   }
 

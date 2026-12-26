@@ -80,11 +80,6 @@ import { readRegistration, saveRegistration } from '../../core/registration-sess
               <span class="guest-copy"><strong>Continue as Guest</strong><span>Browse the catalog without an account</span></span>
               <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
             </button>
-            <button type="button" class="guest-button admin-entry" (click)="adminLogin()">
-              <span class="guest-icon" aria-hidden="true"><ion-icon name="shield-checkmark-outline" /></span>
-              <span class="guest-copy"><strong>Admin Login</strong><span>For Krishna Overseas staff</span></span>
-              <ion-icon class="guest-chevron" name="chevron-forward-outline" aria-hidden="true" />
-            </button>
             <div style="margin-top:14px">
               <app-update-button variant="pill" />
             </div>

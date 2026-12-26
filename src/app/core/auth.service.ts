@@ -143,7 +143,7 @@ export class AuthService {
     this.applyDisplayPrefs(user);
     this.sessionNotice.set('');
     this.setGuest(false);
-    this.setLoginAs(user.role === 'buyer' ? 'buyer' : 'admin');
+    this.setLoginAs('buyer');
   }
 
   /** Shows the buyers' login or Admin Login next time the login screen opens (Admin Login on Welcome or Login). */
@@ -221,6 +221,27 @@ export class AuthService {
     return this.signIn({ identifier, pin });
   }
 
+  /** Requests a 6-digit WhatsApp OTP via Kriscel WA (sent server-side only). */
+  sendWhatsAppOtp(phone: string, countryCode = '+91') {
+    return this.http.post<{ ok: true; maskedPhone: string; expiresIn: number; resendIn: number }>('/api/auth/otp/send', {
+      phone,
+      countryCode
+    });
+  }
+
+  /** Verifies a 6-digit WhatsApp OTP and starts a normal authenticated session. */
+  verifyWhatsAppOtp(phone: string, otp: string, countryCode = '+91') {
+    const fingerprint = this.fingerprint.record();
+    return this.http
+      .post<SignInResult>('/api/auth/otp/verify', { phone, otp, countryCode, fingerprintId: fingerprint?.id })
+      .pipe(
+        tap((res) => {
+          this.setSession(res.token, res.user);
+          if (fingerprint?.userId === res.user.id && res.fingerprintLinked === false) void this.fingerprint.forget();
+        })
+      );
+  }
+
   private signIn(body: Record<string, string>) {
     const fingerprint = this.fingerprint.record();
     return this.http.post<SignInResult>('/api/auth/login', { ...body, fingerprintId: fingerprint?.id }).pipe(
@@ -256,8 +277,7 @@ export class AuthService {
       /* ignore */
     }
     this.clear();
-    // Staff go back to Admin Login; buyers to Welcome.
-    await this.router.navigateByUrl(this.loginAs() === 'admin' ? '/login' : '/welcome');
+    await this.router.navigateByUrl('/welcome');
   }
 
   /** After Profile > Delete account: forgets the account on this phone (sign-in, fingerprint, remembered Buyer ID) and opens Welcome. */

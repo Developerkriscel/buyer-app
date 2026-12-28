@@ -417,12 +417,22 @@ function registerUpdateRoutes(app, db, { authRequired, requirePerm, logActivity,
     const row = db
       .prepare(`SELECT * FROM app_releases WHERE id = ? AND status = 'published'`)
       .get(Number(req.params.id));
-    if (!row || !row.package_file) {
+    if (!row) {
+      return res.status(404).json({ error: 'Release package not found or not published.' });
+    }
+    if (!row.package_file) {
+      if (row.external_url && /^https:\/\//i.test(row.external_url)) {
+        return res.redirect(302, row.external_url);
+      }
       return res.status(404).json({ error: 'Release package not found or not published.' });
     }
     const safeName = path.basename(row.package_file);
     const fullPath = path.join(releasesDir, safeName);
     if (!fs.existsSync(fullPath)) {
+      // Render's free disk resets on restart; fall back to the permanent HTTPS URL (e.g. GitHub) if set.
+      if (row.external_url && /^https:\/\//i.test(row.external_url)) {
+        return res.redirect(302, row.external_url);
+      }
       return res.status(404).json({ error: 'Release package file is missing on the server.' });
     }
     const mime =

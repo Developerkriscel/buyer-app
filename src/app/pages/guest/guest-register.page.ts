@@ -23,15 +23,6 @@ import { apiErrorMessage } from '../../core/http-error';
           <span class="bc-logo-plate hero-brand"><img src="assets/brand/kkonnect-logo.png" alt="KKonnect" /></span>
           <h1>Register as a <em>Guest</em> to browse our catalog.</h1>
 
-          <div class="hero-art" aria-hidden="true">
-            <span class="art-orbit orbit-one"></span>
-            <span class="art-orbit orbit-two"></span>
-            <span class="art-card card-back"><ion-icon name="people-outline" /></span>
-            <span class="art-card card-front">
-              <img class="card-product-image" src="assets/products/koi/makhana-1.webp" alt="" />
-            </span>
-            <span class="art-sticker">GUEST<br />ACCESS</span>
-          </div>
         </header>
 
         <main class="login-sheet">

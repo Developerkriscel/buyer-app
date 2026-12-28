@@ -34,16 +34,6 @@ type LoginMethod = 'password' | 'pin' | 'whatsapp';
           } @else {
             <h1>Log in to stay <em>on top of</em> your orders</h1>
           }
-
-          <div class="hero-art" aria-hidden="true">
-            <span class="art-orbit orbit-one"></span>
-            <span class="art-orbit orbit-two"></span>
-            <span class="art-card card-back"><ion-icon name="bag-handle-outline" /></span>
-            <span class="art-card card-front">
-              <img class="card-product-image" src="assets/products/koi/makhana-1.webp" alt="" />
-            </span>
-            <span class="art-sticker">FRESH<br />PICKS</span>
-          </div>
         </header>
 
         <main class="login-sheet">

@@ -383,7 +383,7 @@ function registerContentRoutes({ app, db, authRequired, hasPerm, multer, imageKi
           values.title = form.line('title', 'Description of the photo', { max: 120 });
         } else if (kind === 'fact') {
           values.title = form.line('title', 'Highlight', { required: true, max: 24 });
-          values.body = form.line('body', 'Small text', { max: 40 });
+          values.body = form.text('body', 'Small text', { max: 80 });
           values.icon = form.choice('icon', 'Icon', ICONS, 'checkmark-circle-outline');
         }
         return values;

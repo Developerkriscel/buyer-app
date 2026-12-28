@@ -2317,8 +2317,8 @@ const DEFAULT_ABOUT = [
     null
   ],
   ['fact', 'Since 2005', 'Serving buyers', null, 'calendar-outline'],
-  ['fact', '2 Star', 'Export House', null, 'ribbon-outline'],
-  ['fact', 'Regional Headquarters', 'Delhi · Mumbai · Dubai', null, 'location-outline']
+  ['fact', '2 Star', 'AEO T2\nCertified', null, 'ribbon-outline'],
+  ['fact', 'Location', 'Delhi · Mumbai · Dubai', null, 'location-outline']
 ];
 
 function seedContentDefaults(db) {

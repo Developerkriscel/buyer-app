@@ -73,8 +73,9 @@ type Part = { kind: 'text' | 'image'; block: AboutBlock } | { kind: 'facts'; fac
       .about-heading {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         margin-bottom: 12px;
+        text-align: center;
       }
       .about-heading h2 {
         margin: 2px 0 0;
@@ -84,6 +85,7 @@ type Part = { kind: 'text' | 'image'; block: AboutBlock } | { kind: 'facts'; fac
         font-weight: 700;
         letter-spacing: 0.04em;
         line-height: 1.2;
+        text-align: center;
       }
       .about-card {
         overflow: hidden;
@@ -218,6 +220,7 @@ type Part = { kind: 'text' | 'image'; block: AboutBlock } | { kind: 'facts'; fac
         color: #475569;
         font-size: 11px;
         line-height: 1.3;
+        white-space: pre-line;
       }
       /* Wide screens: the first photo beside the text. */
       @media (min-width: 720px) {

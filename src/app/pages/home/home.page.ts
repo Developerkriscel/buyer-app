@@ -400,6 +400,16 @@ const CAMPAIGN_KINDS: Record<string, string> = {
                         <!-- Phone handset bottom left -->
                         <path d="M10 35 L15 39 L12.5 42 C14.5 45.5 18 49 21.5 51 L24.5 48.5 L28.5 53.5 L24.5 57.5 C21 60.5 14 57 9 50 C4.5 43.5 5.5 38.5 10 35 Z" fill="currentColor" stroke="none" />
                       </svg>
+                    } @else if (link.icon === 'order-update-sync') {
+                      <svg class="quick-svg sync-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                        <g class="sync-ring">
+                          <path d="M32 8.5 A23.5 23.5 0 0 1 43 52.7" />
+                          <polyline points="43,41.5 43,52.7 54.2,52.7" />
+                          <path d="M32 55.5 A23.5 23.5 0 0 1 21 11.3" />
+                          <polyline points="9.8,11.3 21,11.3 21,22.5" />
+                        </g>
+                        <polyline class="sync-check" points="20,31 28.5,39.5 45,23" />
+                      </svg>
                     } @else {
                       <ion-icon [name]="link.icon" aria-hidden="true" />
                     }
@@ -567,7 +577,7 @@ export class HomePage {
   readonly quickLinks = [
     { label: 'Total Containers', path: '/containers', icon: 'container-crane', tone: 'blue' },
     { label: 'Orders', path: '/orders', icon: 'cube-outline', tone: 'indigo' },
-    { label: 'Order Updates', path: '/order-updates', icon: 'time-outline', tone: 'amber' },
+    { label: 'Order Updates', path: '/order-updates', icon: 'order-update-sync', tone: 'amber' },
     { label: 'Shipment', path: '/shipments', icon: 'boat-outline', tone: 'cyan' },
     { label: 'Documents', path: '/documents', icon: 'ledger-book', tone: 'green' },
     { label: 'Complaints', path: '/complaints', icon: 'complaint-support', tone: 'rose' }

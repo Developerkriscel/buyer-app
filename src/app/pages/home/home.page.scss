@@ -898,8 +898,14 @@ ion-menu.buyer-menu {
   box-shadow: 0 12px 28px rgba(30, 64, 175, 0.22);
 }
 
+.quick-section .section-heading {
+  justify-content: center;
+  text-align: center;
+}
+
 .quick-section .section-heading h2 {
   color: #fff;
+  text-align: center;
   text-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
 }
 
@@ -1034,7 +1040,9 @@ ion-menu.buyer-menu {
   .quick-card:hover,
   .quick-card:active,
   .quick-icon ion-icon,
-  .quick-icon .quick-svg {
+  .quick-icon .quick-svg,
+  .quick-icon .sync-ring,
+  .quick-icon .sync-check {
     animation: none !important;
     transform: none !important;
   }
@@ -1149,7 +1157,36 @@ ion-menu.buyer-menu {
   color: #fff;
   box-shadow: 0 6px 14px rgba(245, 158, 11, 0.38);
 
-  ion-icon { animation: qc-tick 3s ease-in-out infinite; }
+  ion-icon {
+    animation: qc-tick 3s ease-in-out infinite;
+  }
+
+  .sync-svg {
+    animation: none;
+    transform-origin: 50% 50%;
+  }
+
+  .sync-ring {
+    transform-origin: 32px 32px;
+    animation: qc-sync-spin 2.8s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+  }
+
+  .sync-check {
+    transform-origin: 32px 32px;
+    animation: qc-check-pop 2.8s ease-in-out infinite;
+  }
+}
+
+@keyframes qc-sync-spin {
+  0%, 10% { transform: rotate(0deg); }
+  62%, 100% { transform: rotate(360deg); }
+}
+
+@keyframes qc-check-pop {
+  0%, 58%, 100% { transform: scale(1); }
+  70% { transform: scale(1.22); }
+  82% { transform: scale(0.94); }
+  90% { transform: scale(1.06); }
 }
 
 .quick-cyan {

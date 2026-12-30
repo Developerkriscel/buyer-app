@@ -1,0 +1,1 @@
+import{F as j,M as s,j as n}from"./main-CMX3OHJK.js";function f(r){if(!r)return null;if(r.startsWith(`/uploads/`)){let i=n();if(i)return i.mediaUrl(r);if(j.isNativePlatform())return s+r}return r.startsWith(`assets/`)?`/${r}`:r}export{f as t};

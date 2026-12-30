@@ -7,6 +7,7 @@ import { BottomNavComponent, type NavItem } from './components/bottom-nav.compon
 import { GuestTopBarComponent } from './components/guest-top-bar.component';
 import { TopBarComponent } from './components/top-bar.component';
 import { UpdateModalComponent } from './components/update-modal.component';
+import { PwaInstallBannerComponent } from './components/pwa-install-banner.component';
 import { AuthService } from './core/auth.service';
 import { UpdateService } from './core/update.service';
 import { addIcons } from 'ionicons';
@@ -141,7 +142,7 @@ const GUEST_NAV: NavItem[] = [
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, TopBarComponent, GuestTopBarComponent, BottomNavComponent, UpdateModalComponent],
+  imports: [IonApp, IonRouterOutlet, TopBarComponent, GuestTopBarComponent, BottomNavComponent, UpdateModalComponent, PwaInstallBannerComponent],
   styles: [
     `
       ion-app {
@@ -182,6 +183,7 @@ const GUEST_NAV: NavItem[] = [
       } @else if (showGuestChrome()) {
         <app-bottom-nav class="guest-nav" [items]="guestNav" />
       }
+      <app-pwa-install-banner [hasBottomNav]="showChrome() || showGuestChrome()" />
       <app-update-modal />
     </ion-app>
   `

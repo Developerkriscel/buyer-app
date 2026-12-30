@@ -9,7 +9,15 @@
 
 const CACHE_PREFIX = 'bc-shell-';
 let ACTIVE_VERSION = '0.2.1';
-const SHELL_CORE = ['./', './index.html', './version.json', './manifest.webmanifest', './favicon.png'];
+const SHELL_CORE = [
+  './',
+  './index.html',
+  './version.json',
+  './manifest.webmanifest',
+  './favicon.png',
+  './assets/brand/apple-touch-icon.png',
+  './assets/brand/kkonnect-icon-192.png'
+];
 
 function cacheNameFor(version) {
   return `${CACHE_PREFIX}${version}`;

@@ -1298,6 +1298,12 @@ function seed(db) {
   setSetting(db, 'allowDevOtpEcho', 'true');
   setSetting(db, 'appName', 'KKonnect');
   setSetting(db, 'supportEmail', 'sales@koiindia.com');
+  setSetting(db, 'supportSalesEmail', 'sales@koiindia.com');
+  setSetting(db, 'supportSalesName', 'Rahul Sharma');
+  setSetting(db, 'supportFinanceEmail', 'finance@koiindia.com');
+  setSetting(db, 'supportFinanceName', 'Neha Verma');
+  setSetting(db, 'supportShipmentEmail', 'shipment@koiindia.com');
+  setSetting(db, 'supportShipmentName', 'Amit Patel');
   setSetting(db, 'supportPhone', '+91 92114 41626');
   setSetting(db, 'notifyEmailEnabled', 'true');
   setSetting(db, 'complaintReopenDays', '14');

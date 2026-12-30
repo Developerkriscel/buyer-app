@@ -713,6 +713,26 @@ app.get('/api/settings/public', (_req, res) => {
     appName: getSetting(db, 'appName', 'KKonnect'),
     supportEmail: getSetting(db, 'supportEmail', ''),
     supportPhone: getSetting(db, 'supportPhone', ''),
+    supportDepartments: [
+      {
+        key: 'sales',
+        name: 'Sales',
+        contactName: getSetting(db, 'supportSalesName', 'Rahul Sharma'),
+        email: getSetting(db, 'supportSalesEmail', '') || getSetting(db, 'supportEmail', 'sales@koiindia.com')
+      },
+      {
+        key: 'finance',
+        name: 'Finance',
+        contactName: getSetting(db, 'supportFinanceName', 'Neha Verma'),
+        email: getSetting(db, 'supportFinanceEmail', 'finance@koiindia.com')
+      },
+      {
+        key: 'shipment',
+        name: 'Shipment',
+        contactName: getSetting(db, 'supportShipmentName', 'Amit Patel'),
+        email: getSetting(db, 'supportShipmentEmail', 'shipment@koiindia.com')
+      }
+    ].filter((d) => String(d.email || '').trim()),
     escalation: escalationContact(),
     otpValidityMinutes: Number(getSetting(db, 'otpValidityMinutes', '5')),
     otpResendCooldownSeconds: Number(getSetting(db, 'otpResendCooldownSeconds', '60')),
@@ -3805,6 +3825,44 @@ app.post('/delete-account', express.urlencoded({ extended: false, limit: '4kb' }
   deleteBuyerAccount(user, 'on the web');
   show(200, { done: true, identifier: '' });
 });
+
+// Serve the built web/PWA app (server/public) from the same origin when present.
+// Guarded with fs.existsSync so the offline-api bundle (which has no server/public files) is unaffected.
+const pwaDir = path.join(__dirname, 'public');
+const pwaIndex = path.join(pwaDir, 'index.html');
+if (typeof express.static === 'function' && fs.existsSync(pwaIndex)) {
+  const NO_CACHE_FILES = new Set(['index.html', 'sw.js', 'manifest.webmanifest', 'version.json']);
+  app.use(
+    express.static(pwaDir, {
+      index: 'index.html',
+      setHeaders(res, filePath) {
+        const name = path.basename(filePath);
+        if (NO_CACHE_FILES.has(name)) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=604800');
+        }
+      }
+    })
+  );
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const p = req.path || '';
+    if (
+      p.startsWith('/api/') ||
+      p.startsWith('/uploads/') ||
+      p.startsWith('/download/') ||
+      p === '/privacy' ||
+      p === '/terms' ||
+      p === '/delete-account' ||
+      path.extname(p)
+    ) {
+      return next();
+    }
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(pwaIndex);
+  });
+}
 
 app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Request failed' });

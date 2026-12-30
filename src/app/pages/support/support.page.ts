@@ -156,6 +156,15 @@ const FAQS: Array<{ question: string; answer: string }> = [
         font-size: 20px;
       }
 
+      .sp-dept-sales .sp-contact-icon { background: #2563eb; }
+      .sp-dept-finance { border-color: #a7f3d0; background: #ecfdf5; }
+      .sp-dept-finance .sp-contact-icon { background: #059669; }
+      .sp-dept-finance .sp-contact-text span { color: #047857; }
+      .sp-dept-shipment { border-color: #a5f3fc; background: #ecfeff; }
+      .sp-dept-shipment .sp-contact-icon { background: #0891b2; }
+      .sp-dept-shipment .sp-contact-text span { color: #0e7490; }
+      .sp-contact-text .sp-dept-person { color: #334155 !important; font-weight: 600; }
+
       .sp-contact-text {
         display: flex;
         flex: 1;
@@ -533,7 +542,7 @@ const FAQS: Array<{ question: string; answer: string }> = [
         <section class="sp-contact" aria-labelledby="sp-contact-title">
           <h2 id="sp-contact-title">Talk to us</h2>
           <p>Questions about products, prices, orders or deliveries? Our team is happy to help.</p>
-          @if (phone() || email()) {
+          @if (phone() || departments().length || email()) {
             <div class="sp-contact-list">
               @if (phone(); as number) {
                 <a class="sp-contact-button" [href]="'tel:' + dialable(number)">
@@ -542,10 +551,14 @@ const FAQS: Array<{ question: string; answer: string }> = [
                   <ion-icon class="sp-chevron" name="chevron-forward-outline" aria-hidden="true" />
                 </a>
               }
-              @if (email(); as address) {
-                <a class="sp-contact-button" [href]="'mailto:' + address">
-                  <span class="sp-contact-icon"><ion-icon name="mail" aria-hidden="true" /></span>
-                  <span class="sp-contact-text"><strong>Email us</strong><span>{{ address }}</span></span>
+              @for (dept of departments(); track dept.key) {
+                <a class="sp-contact-button" [class]="'sp-dept-' + dept.key" [href]="'mailto:' + dept.email">
+                  <span class="sp-contact-icon"><ion-icon [name]="deptIcon(dept.key)" aria-hidden="true" /></span>
+                  <span class="sp-contact-text">
+                    <strong>{{ dept.name }}</strong>
+                    @if (dept.contactName) { <span class="sp-dept-person">{{ dept.contactName }}</span> }
+                    <span>{{ dept.email }}</span>
+                  </span>
                   <ion-icon class="sp-chevron" name="chevron-forward-outline" aria-hidden="true" />
                 </a>
               }
@@ -674,9 +687,14 @@ export class SupportPage {
 
   readonly links = HELP_LINKS;
   readonly faqs = FAQS;
-  /** The support phone and email the admin set up. */
+  /** The support phone and department emails the admin set up. */
   phone = signal('');
   email = signal('');
+  departments = signal<{ key: string; name: string; contactName: string; email: string }[]>([
+    { key: 'sales', name: 'Sales', contactName: 'Rahul Sharma', email: 'sales@koiindia.com' },
+    { key: 'finance', name: 'Finance', contactName: 'Neha Verma', email: 'finance@koiindia.com' },
+    { key: 'shipment', name: 'Shipment', contactName: 'Amit Patel', email: 'shipment@koiindia.com' }
+  ]);
   loaded = signal(false);
 
   readonly reasons = ESCALATION_REASONS;
@@ -699,6 +717,24 @@ export class SupportPage {
       const settings = await firstValueFrom(this.api.publicSettings());
       this.phone.set(String(settings?.supportPhone || '').trim());
       this.email.set(String(settings?.supportEmail || '').trim());
+      if (Array.isArray(settings?.supportDepartments) && settings.supportDepartments.length) {
+        this.departments.set(
+          settings.supportDepartments
+            .map((d: any) => ({
+              key: String(d.key || ''),
+              name: String(d.name || ''),
+              contactName: String(d.contactName || '').trim(),
+              email: String(d.email || '').trim()
+            }))
+            .filter((d: any) => d.name && d.email)
+        );
+      } else if (this.email()) {
+        this.departments.set([
+          { key: 'sales', name: 'Sales', contactName: 'Rahul Sharma', email: this.email() },
+          { key: 'finance', name: 'Finance', contactName: 'Neha Verma', email: 'finance@koiindia.com' },
+          { key: 'shipment', name: 'Shipment', contactName: 'Amit Patel', email: 'shipment@koiindia.com' }
+        ]);
+      }
       if (settings?.escalation) this.useContact(settings.escalation);
     } catch {
       // The page still offers enquiries and answers.
@@ -769,6 +805,13 @@ export class SupportPage {
       email: String(contact.email || '').trim(),
       byEmail: contact.byEmail === true
     });
+  }
+
+  deptIcon(key: string) {
+    if (key === 'sales') return 'storefront-outline';
+    if (key === 'finance') return 'card-outline';
+    if (key === 'shipment') return 'boat-outline';
+    return 'mail';
   }
 
   /** "+91 1800 202 4500" as the dialler wants it: digits and a leading +. */

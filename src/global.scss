@@ -420,3 +420,26 @@ small,
   opacity: 0.6;
   cursor: default;
 }
+
+/* iOS / PWA standalone feel: native tap behavior, no elastic bounce, no auto text zoom. */
+html,
+body {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+@media all and (display-mode: standalone) {
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable='true'] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}

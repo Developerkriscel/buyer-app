@@ -82,6 +82,9 @@ const FAQS: Array<{ question: string; answer: string }> = [
         color: #2563eb;
         font-size: 20px;
       }
+      .dept-finance .contact-icon { background: #ecfdf5; color: #059669; }
+      .dept-shipment .contact-icon { background: #ecfeff; color: #0891b2; }
+      .contact-text .dept-person { color: #334155 !important; font-weight: 600; }
       .contact-text {
         display: flex;
         min-width: 0;
@@ -183,7 +186,7 @@ const FAQS: Array<{ question: string; answer: string }> = [
         <section class="card" aria-labelledby="guest-contact-title">
           <h2 id="guest-contact-title">Talk to us</h2>
           <p>Questions about our products or becoming a buyer? Our team is happy to help.</p>
-          @if (phone() || email()) {
+          @if (phone() || departments().length || email()) {
             <div class="contact-list">
               @if (phone(); as number) {
                 <a class="contact" [href]="'tel:' + dialable(number)">
@@ -192,10 +195,14 @@ const FAQS: Array<{ question: string; answer: string }> = [
                   <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true" />
                 </a>
               }
-              @if (email(); as address) {
-                <a class="contact" [href]="'mailto:' + address">
-                  <span class="contact-icon"><ion-icon name="mail" aria-hidden="true" /></span>
-                  <span class="contact-text"><strong>Email us</strong><span>{{ address }}</span></span>
+              @for (dept of departments(); track dept.key) {
+                <a class="contact" [class]="'dept-' + dept.key" [href]="'mailto:' + dept.email">
+                  <span class="contact-icon"><ion-icon [name]="deptIcon(dept.key)" aria-hidden="true" /></span>
+                  <span class="contact-text">
+                    <strong>{{ dept.name }}</strong>
+                    @if (dept.contactName) { <span class="dept-person">{{ dept.contactName }}</span> }
+                    <span>{{ dept.email }}</span>
+                  </span>
                   <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true" />
                 </a>
               }
@@ -234,6 +241,11 @@ export class GuestSupportPage {
   readonly faqs = FAQS;
   phone = signal('');
   email = signal('');
+  departments = signal<{ key: string; name: string; contactName: string; email: string }[]>([
+    { key: 'sales', name: 'Sales', contactName: 'Rahul Sharma', email: 'sales@koiindia.com' },
+    { key: 'finance', name: 'Finance', contactName: 'Neha Verma', email: 'finance@koiindia.com' },
+    { key: 'shipment', name: 'Shipment', contactName: 'Amit Patel', email: 'shipment@koiindia.com' }
+  ]);
   loaded = signal(false);
 
   constructor() {
@@ -245,11 +257,36 @@ export class GuestSupportPage {
       const settings = await firstValueFrom(this.api.publicSettings());
       this.phone.set(String(settings?.supportPhone || '').trim());
       this.email.set(String(settings?.supportEmail || '').trim());
+      if (Array.isArray(settings?.supportDepartments) && settings.supportDepartments.length) {
+        this.departments.set(
+          settings.supportDepartments
+            .map((d: any) => ({
+              key: String(d.key || ''),
+              name: String(d.name || ''),
+              contactName: String(d.contactName || '').trim(),
+              email: String(d.email || '').trim()
+            }))
+            .filter((d: any) => d.name && d.email)
+        );
+      } else if (this.email()) {
+        this.departments.set([
+          { key: 'sales', name: 'Sales', contactName: 'Rahul Sharma', email: this.email() },
+          { key: 'finance', name: 'Finance', contactName: 'Neha Verma', email: 'finance@koiindia.com' },
+          { key: 'shipment', name: 'Shipment', contactName: 'Amit Patel', email: 'shipment@koiindia.com' }
+        ]);
+      }
     } catch {
       // The note below the heading says the details could not be loaded.
     } finally {
       this.loaded.set(true);
     }
+  }
+
+  deptIcon(key: string) {
+    if (key === 'sales') return 'storefront-outline';
+    if (key === 'finance') return 'card-outline';
+    if (key === 'shipment') return 'boat-outline';
+    return 'mail';
   }
 
   dialable(number: string) {

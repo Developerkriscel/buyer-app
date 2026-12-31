@@ -27,7 +27,7 @@ import { CATEGORY_TONES, type ContainerTone, STAGE_ICONS, etaNote, packLine } fr
 interface Fact {
   label: string;
   value?: string | null;
-  kind?: 'status' | 'invoices' | 'eta' | 'products' | 'buyer';
+  kind?: 'status' | 'invoices' | 'eta' | 'products' | 'buyer' | 'link';
   mono?: boolean;
   wide?: boolean;
   /** What to say when there is no value. */
@@ -239,6 +239,13 @@ const STATE_TEXT: Record<ContainerStage['state'], string> = {
                                 <span class="muted">Not recorded</span>
                               }
                             }
+                            @case ('link') {
+                              @if (fact.value) {
+                                <a class="cd-link" [href]="fact.value" target="_blank" rel="noopener noreferrer">Open tracking link</a>
+                              } @else {
+                                <span class="muted">{{ fact.empty || 'Not available' }}</span>
+                              }
+                            }
                             @default {
                               @if (fact.value) {
                                 {{ fact.value }}
@@ -375,7 +382,8 @@ export class ContainerDetailPage {
         facts: [
           { label: 'Booking Date', value: date(c.bookingDate) },
           { label: 'Loading Date', value: date(c.loadingDate), empty: pending },
-          { label: 'Departure Date', value: date(c.departureDate), empty: pending },
+          { label: 'SOB (Departure Date)', value: date(c.departureDate), empty: pending },
+          { label: 'Transshipment Loading Date', value: date(c.transshipmentLoadingDate ?? null), empty: 'N/A' },
           { label: 'Expected Arrival Date (ETA)', kind: 'eta' },
           { label: 'Actual Arrival Date', value: date(c.arrivalDate), empty: pending },
           { label: 'Delivery Date', value: date(c.deliveryDate), empty: pending }
@@ -391,9 +399,26 @@ export class ContainerDetailPage {
           { label: 'Voyage Number', value: c.voyageNumber, mono: true },
           { label: 'Bill of Lading', value: c.blNumber, mono: true, empty: cancelled ? 'Not issued' : 'Issued when it sails' },
           { label: 'Origin Port', value: c.originPort },
+          { label: 'Transshipment Port', value: c.transshipmentPort ?? null, empty: 'Direct / None' },
           { label: 'Destination Port', value: c.destinationPort },
+          { label: 'Document Courier', value: c.courier ?? null },
+          { label: 'Courier Tracking #', value: c.trackingNumber ?? null, mono: true },
+          { label: 'Live Tracking URL', value: c.trackingUrl ?? null, kind: 'link' },
           { label: 'Current Location', value: c.currentLocation },
           { label: 'Last Updated', value: c.lastUpdated ? formatDateTime(c.lastUpdated) : null }
+        ] as Fact[]
+      },
+      {
+        id: 'cd-export-docs',
+        title: 'Export & BL Documents',
+        icon: 'document-text-outline',
+        facts: [
+          { label: 'ISF Number / Filing Date', value: c.isfNumber ?? null, mono: true },
+          { label: 'Documents Sent (Courier)', value: c.docsSentCourier ?? null },
+          { label: 'Documents Sent (Email)', value: c.docsSentMail ?? null },
+          { label: 'BL Surrender', value: c.blSurrender ?? null },
+          { label: 'Seaway BL', value: c.seawayBl ?? null },
+          { label: 'OBL', value: c.obl ?? null }
         ] as Fact[]
       },
       {

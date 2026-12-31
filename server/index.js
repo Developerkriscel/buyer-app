@@ -2157,7 +2157,18 @@ app.get('/api/containers/:id', authRequired(db), (req, res) => {
     totalQuantity: products.length ? products.reduce((sum, item) => sum + (Number(item.qty) || 0), 0) : null,
     quantityUnit: units.size === 1 ? [...units][0] : 'units',
     weightKg: row.gross_weight_kg ?? null,
-    packages: row.packages || null
+    packages: row.packages || null,
+    courier: row.courier || null,
+    trackingNumber: row.tracking_number || null,
+    trackingUrl: row.tracking_url || null,
+    transshipmentPort: row.transshipment_port || null,
+    transshipmentLoadingDate: row.transshipment_loading_date || null,
+    isfNumber: row.isf_number || null,
+    docsSentCourier: row.docs_sent_courier || null,
+    docsSentMail: row.docs_sent_mail || null,
+    blSurrender: row.bl_surrender || null,
+    seawayBl: row.seaway_bl || null,
+    obl: row.obl || null
   });
 });
 
@@ -3198,6 +3209,15 @@ app.put('/api/admin/orders/:id/container', authRequired(db), requirePerm('orders
     supplier_name: text(b.supplierName) ?? ship?.supplier_name ?? null,
     gross_weight_kg: weight ?? ship?.gross_weight_kg ?? null,
     packages: text(b.packages, 120) ?? ship?.packages ?? null,
+    transshipment_port: text(b.transshipmentPort, 160) ?? ship?.transshipment_port ?? null,
+    transshipment_loading_date: adminDate(b.transshipmentLoadingDate) ?? ship?.transshipment_loading_date ?? null,
+    tracking_url: text(b.trackingUrl, 500) ?? ship?.tracking_url ?? null,
+    isf_number: text(b.isfNumber, 160) ?? ship?.isf_number ?? null,
+    docs_sent_courier: text(b.docsSentCourier, 200) ?? ship?.docs_sent_courier ?? null,
+    docs_sent_mail: text(b.docsSentMail, 200) ?? ship?.docs_sent_mail ?? null,
+    bl_surrender: text(b.blSurrender, 120) ?? ship?.bl_surrender ?? null,
+    seaway_bl: text(b.seawayBl, 120) ?? ship?.seaway_bl ?? null,
+    obl: text(b.obl, 120) ?? ship?.obl ?? null,
     updated_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
   };
   if (stage) {

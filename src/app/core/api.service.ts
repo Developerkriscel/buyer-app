@@ -157,6 +157,17 @@ export interface ContainerDetail extends ContainerRow {
   quantityUnit: string;
   weightKg: number | null;
   packages: string | null;
+  courier?: string | null;
+  trackingNumber?: string | null;
+  trackingUrl?: string | null;
+  transshipmentPort?: string | null;
+  transshipmentLoadingDate?: string | null;
+  isfNumber?: string | null;
+  docsSentCourier?: string | null;
+  docsSentMail?: string | null;
+  blSurrender?: string | null;
+  seawayBl?: string | null;
+  obl?: string | null;
 }
 
 /** One update on an order: a tracking event. */

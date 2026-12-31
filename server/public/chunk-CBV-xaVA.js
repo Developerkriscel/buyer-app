@@ -1,0 +1,1 @@
+import{It as B}from"./main-AM2OYAUX.js";var a=class e{files=[];hand(t){this.files=t}take(){let t=this.files;return this.files=[],t}static ɵfac=function(r){return new(r||e)};static ɵprov=B({token:e,factory:e.ɵfac,providedIn:`root`})};export{a as t};

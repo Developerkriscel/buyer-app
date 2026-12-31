@@ -1,0 +1,1 @@
+import{F as j,M as n,j as i}from"./main-AM2OYAUX.js";function f(r){if(!r)return null;if(r.startsWith(`/uploads/`)){let i$1=n();if(i$1)return i$1.mediaUrl(r);if(j.isNativePlatform())return i+r}return r.startsWith(`assets/`)?`/${r}`:r}export{f as t};

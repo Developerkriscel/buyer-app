@@ -21,6 +21,7 @@
     "cap:open": "npx cap open android",
     "android:run": "npm run build:offline && npx cap run android",
     "seed": "node server/index.js --seed-only",
+    "import:shipments": "node scripts/import-shipments.mjs",
     "cap:sync:online": "ng build --configuration production && npx cap sync android",
     "apk": "npm run cap:sync && node scripts/build-apk.mjs",
     "apk:online": "npm run cap:sync:online && node scripts/build-apk.mjs online"
@@ -50,6 +51,7 @@
     "@neon/env": "^2.1.32",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
     "express": "^5.1.0",
     "ionicons": "^8.1.0",
     "jsonwebtoken": "^9.0.2",

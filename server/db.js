@@ -455,6 +455,15 @@ function migrate(db) {
   addColumnIfMissing(db, 'shipments', 'gross_weight_kg', 'REAL');
   addColumnIfMissing(db, 'shipments', 'packages', 'TEXT');
   addColumnIfMissing(db, 'shipments', 'updated_at', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'transshipment_port', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'transshipment_loading_date', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'tracking_url', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'isf_number', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'docs_sent_courier', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'docs_sent_mail', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'bl_surrender', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'seaway_bl', 'TEXT');
+  addColumnIfMissing(db, 'shipments', 'obl', 'TEXT');
   // The buyer's purchase order number for an order.
   addColumnIfMissing(db, 'orders', 'po_number', 'TEXT');
   // A tracking event can record a step of a container's journey (see server/containers.js) and where it happened.

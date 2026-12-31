@@ -723,14 +723,14 @@ app.get('/api/settings/public', (_req, res) => {
       {
         key: 'finance',
         name: 'Finance',
-        contactName: getSetting(db, 'supportFinanceName', 'Neha Verma'),
-        email: getSetting(db, 'supportFinanceEmail', 'finance@koiindia.com')
+        contactName: getSetting(db, 'supportFinanceName', 'Anil'),
+        email: getSetting(db, 'supportFinanceEmail', 'anilaccounts@koiindia.com')
       },
       {
         key: 'shipment',
         name: 'Shipment',
-        contactName: getSetting(db, 'supportShipmentName', 'Amit Patel'),
-        email: getSetting(db, 'supportShipmentEmail', 'shipment@koiindia.com')
+        contactName: getSetting(db, 'supportShipmentName', 'Deepak Deesor'),
+        email: getSetting(db, 'supportShipmentEmail', 'deepak.deesor@koiindia.com')
       }
     ].filter((d) => String(d.email || '').trim()),
     escalation: escalationContact(),

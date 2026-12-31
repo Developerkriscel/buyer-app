@@ -637,6 +637,13 @@ function migrate(db) {
 
   migrateCatalogLayout(db);
 
+  // Replace earlier placeholder support contacts if still untouched (never overwrites custom admin edits).
+  const replaceSettingIf = db.prepare(`UPDATE settings SET value = ? WHERE key = ? AND value = ?`);
+  replaceSettingIf.run('anilaccounts@koiindia.com', 'supportFinanceEmail', 'finance@koiindia.com');
+  replaceSettingIf.run('Anil', 'supportFinanceName', 'Neha Verma');
+  replaceSettingIf.run('deepak.deesor@koiindia.com', 'supportShipmentEmail', 'shipment@koiindia.com');
+  replaceSettingIf.run('Deepak Deesor', 'supportShipmentName', 'Amit Patel');
+
   // Give existing catalog categories their banner images; a banner already set (by an admin) is kept.
   const setBanner = db.prepare(`UPDATE categories SET image_url = ? WHERE name = ? AND (image_url IS NULL OR image_url = '')`);
   for (const [name, imageUrl] of Object.entries(CATEGORY_BANNERS)) setBanner.run(imageUrl, name);
@@ -1300,10 +1307,10 @@ function seed(db) {
   setSetting(db, 'supportEmail', 'sales@koiindia.com');
   setSetting(db, 'supportSalesEmail', 'sales@koiindia.com');
   setSetting(db, 'supportSalesName', 'Rahul Sharma');
-  setSetting(db, 'supportFinanceEmail', 'finance@koiindia.com');
-  setSetting(db, 'supportFinanceName', 'Neha Verma');
-  setSetting(db, 'supportShipmentEmail', 'shipment@koiindia.com');
-  setSetting(db, 'supportShipmentName', 'Amit Patel');
+  setSetting(db, 'supportFinanceEmail', 'anilaccounts@koiindia.com');
+  setSetting(db, 'supportFinanceName', 'Anil');
+  setSetting(db, 'supportShipmentEmail', 'deepak.deesor@koiindia.com');
+  setSetting(db, 'supportShipmentName', 'Deepak Deesor');
   setSetting(db, 'supportPhone', '+91 92114 41626');
   setSetting(db, 'notifyEmailEnabled', 'true');
   setSetting(db, 'complaintReopenDays', '14');

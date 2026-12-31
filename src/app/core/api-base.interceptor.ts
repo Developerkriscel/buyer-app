@@ -9,7 +9,7 @@ import { localBackend } from './local-backend';
  * dev proxy (proxy.conf.json) instead. The offline build (npm run apk) runs the API inside the app and does not use this.
  * Change this and rebuild the app when the server address changes.
  */
-export const NATIVE_API_BASE_URL = 'https://buyer-connect-api.onrender.com';
+export const NATIVE_API_BASE_URL = 'https://kkonnect.co';
 
 /** Give up on an API call that gets no answer (45s allows Render free-tier instances time to wake up). */
 const API_TIMEOUT_MS = 45000;

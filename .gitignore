@@ -4,7 +4,9 @@ dist/
 www/
 android/app/build/
 android/.gradle/
-ios/
+ios/App/Pods/
+ios/App/App/public/
+ios/DerivedData/
 uploads/
 server/data/*.sqlite
 server/data/*.sqlite-*

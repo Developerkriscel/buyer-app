@@ -1,0 +1,1 @@
+import{Er as rV,Sr as pu,vn as Y}from"./main-ZZWWW5XT.js";var o=class a{static ɵfac=function(e){return new(e||a)};static ɵcmp=Y({type:a,selectors:[[`app-tabs`]],decls:1,vars:0,template:function(e,p){e&1&&pu(0,`ion-tabs`)},dependencies:[rV],encapsulation:2})};export{o as TabsPage};

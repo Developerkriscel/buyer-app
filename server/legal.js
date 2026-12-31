@@ -9,8 +9,8 @@
  */
 
 const COMPANY = 'Krishna Overseas Inc.';
-const APP = 'Buyer Connect';
-const UPDATED = '18 December 2026';
+const APP = 'Krishna Konnect';
+const UPDATED = '31 December 2026';
 
 /** How to reach us: the support email and phone, or the app's Support & Help when neither is set. */
 function contactLine({ email, phone }) {
@@ -41,7 +41,7 @@ function legalDocument(kind, { email = '', phone = '', publicUrl = '' } = {}) {
           body: [
             [
               `Your buyer details: when your company starts trading with us, we create its buyer record with your name, company, Buyer Code, email, mobile number, address and GST number. The app shows them to you and uses your email to verify you.`,
-              `Your app account: your User ID, email and password, and if you turn them on, a 4-digit PIN and fingerprint sign-in. Passwords and PINs are stored only as one-way hashes. Your fingerprint never leaves your phone: the phone's own sensor unlocks a key kept on the phone, and we store only a hash of that key.`,
+              `Your app account: your User ID, email and password, and if you turn them on, a 4-digit PIN and biometric sign-in (Face ID, Touch ID or fingerprint). Passwords and PINs are stored only as one-way hashes. Your biometric data never leaves your phone: your device unlocks a key kept locally, and we store only a hash of that key.`,
               `Your profile photo if you add one, and your preferences (date and time format, which notifications you want).`,
               `Your trade records: orders, invoices, payments, credit notes, shipments and containers.`,
               `What you send us: enquiries, complaints, escalations and correction requests, with any photos or documents you attach. The app opens your camera or photos only when you choose to attach a picture.`,
@@ -54,7 +54,7 @@ function legalDocument(kind, { email = '', phone = '', publicUrl = '' } = {}) {
           heading: 'How we use it',
           body: [
             [
-              'To verify you and keep your account safe: emailed codes, limits on wrong passwords, and the list of signed-in devices.',
+              'To verify you and keep your account safe: emailed codes, optional WhatsApp one-time verification codes (OTP) sent to your mobile number, limits on wrong passwords, and the list of signed-in devices.',
               'To show you your orders, invoices, payments and shipments, and to answer your enquiries and complaints.',
               'To send you notifications in the app, and the emails you need, such as verification codes and password resets.',
               'To pass escalations you send to our Managing Director.',
@@ -68,7 +68,7 @@ function legalDocument(kind, { email = '', phone = '', publicUrl = '' } = {}) {
           body: [
             [
               `${COMPANY} staff, each only what their work needs: for example, our accounts team sees invoices and payments.`,
-              'Companies that run parts of the service for us and only on our instructions: the provider that hosts our server, and the email service that delivers our emails.',
+              'Companies that run parts of the service for us and only on our instructions: the provider that hosts our server and database, the email service that delivers our emails, and the WhatsApp messaging service used to deliver optional OTP verification codes.',
               'Authorities, when the law requires it.'
             ]
           ]
@@ -133,7 +133,7 @@ function legalDocument(kind, { email = '', phone = '', publicUrl = '' } = {}) {
         {
           heading: 'Your account',
           body: [
-            'Keep your password and PIN to yourself, and turn on fingerprint sign-in only on your own phone. You are responsible for what is done with your account. If you think someone else has used it, change your password and end their sign-in under Profile > Active sessions, and tell us.'
+            'Keep your password and PIN to yourself, and turn on biometric sign-in (Face ID, Touch ID or fingerprint) only on your own device. You are responsible for what is done with your account. If you think someone else has used it, change your password and end their sign-in under Profile > Active sessions, and tell us.'
           ]
         },
         {
@@ -273,7 +273,7 @@ function deletionPage({ email = '', phone = '' } = {}, state = {}) {
 ${message}
 <h2>What is deleted</h2>
 <ul>
-<li>Your app account: your User ID, sign-in with your email or Buyer ID, your password, PIN and fingerprint sign-in.</li>
+<li>Your app account: your User ID, sign-in with your email or Buyer ID, your password, PIN and biometric sign-in (Face ID, Touch ID or fingerprint).</li>
 <li>Your profile photo, preferences, notifications, recently viewed products and the record of your sign-ins.</li>
 </ul>
 <p>This happens at once, and you are signed out on every device.</p>

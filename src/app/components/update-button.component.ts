@@ -206,6 +206,7 @@ import { UpdateService } from '../core/update.service';
     `
   ],
   template: `
+    @if (!update.isIosNative()) {
     @if (variant === 'icon') {
       <button
         type="button"
@@ -269,6 +270,7 @@ import { UpdateService } from '../core/update.service';
           <span class="upd-badge">Check</span>
         }
       </button>
+    }
     }
   `
 })

@@ -419,6 +419,7 @@ import { UpdateService } from '../core/update.service';
     `
   ],
   template: `
+    @if (!update.isIosNative()) {
     @if (update.successToast()) {
       <div class="um-toast" role="status" aria-live="polite">
         <ion-icon name="checkmark-circle" aria-hidden="true" />
@@ -611,6 +612,7 @@ import { UpdateService } from '../core/update.service';
           </footer>
         </div>
       </div>
+    }
     }
   `
 })

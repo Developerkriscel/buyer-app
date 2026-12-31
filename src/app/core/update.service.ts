@@ -75,6 +75,7 @@ export class UpdateService {
 
   readonly channel = APP_CHANNEL;
   readonly platform = signal<UpdatePlatform>(this.detectPlatform());
+  readonly isIosNative = computed(() => this.platform() === 'ios');
   readonly isOfflineBuild = computed(() => !!localBackend());
 
   readonly installedVersion = signal(APP_VERSION);
@@ -139,6 +140,11 @@ export class UpdateService {
     this.started = true;
 
     await this.loadInstalledVersion();
+
+    // Apple App Store policy prohibits external self-updaters inside iOS native builds.
+    // All iOS updates are delivered through the App Store.
+    if (this.platform() === 'ios') return;
+
     this.confirmPendingUpdate();
 
     if (this.platform() === 'web' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
@@ -224,6 +230,7 @@ export class UpdateService {
   }
 
   openModal() {
+    if (this.isIosNative()) return;
     this.modalOpen.set(true);
     void this.loadHistory();
     if (!this.isBusy() && !this.updateAvailable() && this.status() !== 'installed') {

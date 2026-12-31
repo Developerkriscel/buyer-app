@@ -1,0 +1,50 @@
+workflows:
+  ios-app-store:
+    name: Krishna Konnect iOS App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: krishna_konnect_asc
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.buyerconnect.app
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        BUNDLE_ID: com.buyerconnect.app
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm ci
+      - name: Build production web bundle
+        script: |
+          npm run build:prod
+      - name: Sync Capacitor iOS
+        script: |
+          npx cap sync ios
+      - name: Set build version from package.json
+        script: |
+          APP_VER=$(node -p "require('./package.json').version")
+          APP_CODE=$(node -p "Math.max(1, Number(require('./public/version.json').versionCode || 1))")
+          cd ios/App
+          agvtool new-marketing-version "$APP_VER"
+          agvtool new-version -all "$APP_CODE"
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Build signed IPA for App Store / TestFlight
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
